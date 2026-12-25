@@ -395,14 +395,9 @@ export default function ContactForm() {
     setSubmitError(null);
 
     try {
-      const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
-
-      if (!accessKey) {
-        setSubmitError(
-          "Web3Forms access key is not configured yet. Add NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY or email kaled.amr0210@gmail.com directly."
-        );
-        return;
-      }
+      const accessKey =
+        process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ||
+        "591af481-3750-43b1-bfe2-80ccf2c637d3";
 
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
