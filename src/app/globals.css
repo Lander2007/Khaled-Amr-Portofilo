@@ -20,6 +20,14 @@
 :root,
 [data-theme="milk"],
 [data-theme="plum"] {
+  /* Single Global Z-Index Scale */
+  --z-footer: 0;
+  --z-page: 1;
+  --z-pinned: 10;
+  --z-menu-overlay: 100;
+  --z-menu-button: 110;
+  --z-intro: 200;
+
   --font-higher: "Higher", Impact, sans-serif;
   --font-montserrat: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-space-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;

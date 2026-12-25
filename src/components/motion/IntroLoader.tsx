@@ -534,7 +534,7 @@ export default function IntroLoader() {
       role="status"
       aria-live="polite"
       aria-label="Designing Khaled Amr portfolio live"
-      className="fixed inset-0 z-[9999] bg-[#F3F2E9] text-[#541B0D] overflow-hidden select-none"
+      className="fixed inset-0 z-[var(--z-intro)] bg-[#F3F2E9] text-[#541B0D] overflow-hidden select-none"
     >
       {/* Design-tool Chrome Layer (Grid, Rulers, Handles, Toolbar — wiped on Publish) */}
       <div ref={chromeRef} className="absolute inset-0 pointer-events-none">

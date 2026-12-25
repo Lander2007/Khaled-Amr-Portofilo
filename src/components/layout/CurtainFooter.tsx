@@ -344,7 +344,7 @@ export default function CurtainFooter() {
         ref={footerRef}
         aria-label="Footer"
         className={`${
-          useFixedCurtain ? "fixed inset-x-0 bottom-0 z-0" : "relative z-20"
+          useFixedCurtain ? "fixed inset-x-0 bottom-0 z-[var(--z-footer)]" : "relative z-[var(--z-page)]"
         } w-full bg-[#2A0D06] text-[#F3F2E9] pt-14 sm:pt-20 pb-4 sm:pb-6 flex flex-col justify-between overflow-hidden`}
       >
         {/* Top Calm Area: 3-column editorial layout */}

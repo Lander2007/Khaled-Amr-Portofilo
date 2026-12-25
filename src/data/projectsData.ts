@@ -1,3 +1,12 @@
+export interface TourStop {
+  image: string;
+  label: string;
+  sentence: string;
+  focusX: number; // % (0..100)
+  focusY: number; // % (0..100)
+  zoom: number;
+}
+
 export interface CaseStudy {
   slug: string;
   num: string;
@@ -12,6 +21,7 @@ export interface CaseStudy {
   featured: boolean;
   coverImage: string;
   galleryImages: string[];
+  tourStops?: TourStop[];
   techStack: string[];
   overview: string;
   challenge: string;
@@ -41,6 +51,35 @@ export const PROJECTS: CaseStudy[] = [
     galleryImages: [
       "/projects/codesystem_courses.png",
       "/projects/codesystem_curriculum.png",
+    ],
+    tourStops: [
+      {
+        image: "/projects/codesystem_live.png",
+        label: "Clear first impression",
+        sentence:
+          "Parents struggled with cluttered academy pages, so I built a fast Next.js landing flow with instant booking.",
+        focusX: 50,
+        focusY: 42,
+        zoom: 1.48,
+      },
+      {
+        image: "/projects/codesystem_courses.png",
+        label: "Tiered age-bracket navigation",
+        sentence:
+          "Progressive tracks were hard to compare, so I built instant age-bracket selectors for ages 5 to 17.",
+        focusX: 50,
+        focusY: 50,
+        zoom: 1.52,
+      },
+      {
+        image: "/projects/codesystem_curriculum.png",
+        label: "Lightweight mobile & intake",
+        sentence:
+          "Slow mobile pages hurt sign-ups, so I used lightweight GSAP and direct WhatsApp booking with zero shift.",
+        focusX: 50,
+        focusY: 46,
+        zoom: 1.48,
+      },
     ],
     techStack: [
       "Next.js App Router",

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "gsap";
+import { ArrowUpRight } from "lucide-react";
 import BrandLogo from "@/components/ui/BrandLogo";
+import { useSmoothScroll } from "@/components/motion/SmoothScrollProvider";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 // Curved liquid flood SVG paths inside 56×56 viewBox
@@ -123,11 +126,40 @@ function SlicedRollText({
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { lenis, scrollTo } = useSmoothScroll();
   const isReducedMotion = usePrefersReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [contactHovered, setContactHovered] = useState(false);
+  const [contactVisibleInView, setContactVisibleInView] = useState(false);
+  const [contactFocused, setContactFocused] = useState(false);
   const [projectFocused, setProjectFocused] = useState(false);
   const [menuKeyboardFocused, setMenuKeyboardFocused] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  const contactFloodRef = useRef<SVGPathElement>(null);
+  const contactFloodTlRef = useRef<gsap.core.Timeline | null>(null);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Lock both native page scroll and Lenis while the menu overlay is open
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    lenis?.stop();
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = "";
+      lenis?.start();
+    };
+  }, [drawerOpen, lenis]);
 
   const floodPathRef = useRef<SVGPathElement>(null);
   const line1Ref = useRef<SVGPathElement>(null);
@@ -180,6 +212,7 @@ export default function Navbar() {
 
   // Build ONE reversible GSAP timeline for the looping-X dash morph (never leaves half state)
   useEffect(() => {
+    if (!mounted) return;
     const p1 = line1Ref.current;
     const p2 = line2Ref.current;
     if (!p1 || !p2) return;
@@ -217,7 +250,7 @@ export default function Navbar() {
       tl.kill();
       morphTlRef.current = null;
     };
-  }, []);
+  }, [mounted]);
 
   // Play or reverse the single timeline smoothly (instant on reduced motion)
   useEffect(() => {
@@ -283,11 +316,109 @@ export default function Navbar() {
       .set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
   };
 
+  // Hide Contact button while the contact section or footer is visible on screen
+  useEffect(() => {
+    if (pathname !== "/") {
+      const raf = requestAnimationFrame(() => setContactVisibleInView(false));
+      return () => cancelAnimationFrame(raf);
+    }
+
+    const targets = [
+      document.getElementById("contact"),
+      document.getElementById("contact-form"),
+      document.querySelector("footer[aria-label='Footer']"),
+    ].filter((el): el is HTMLElement => el !== null);
+
+    if (targets.length === 0) return;
+
+    const visibleSet = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) visibleSet.add(entry.target);
+          else visibleSet.delete(entry.target);
+        });
+        setContactVisibleInView(visibleSet.size > 0);
+      },
+      { threshold: 0.02 }
+    );
+
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, [pathname, mounted]);
+
+  const handleContactEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    setContactHovered(true);
+    const flood = contactFloodRef.current;
+    if (!flood) return;
+
+    if (isReducedMotion) {
+      gsap.set(flood, { attr: { d: FLOOD_FULL } });
+      return;
+    }
+
+    contactFloodTlRef.current?.kill();
+    gsap.set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
+    contactFloodTlRef.current = gsap
+      .timeline()
+      .to(flood, { attr: { d: FLOOD_ENTER_CURVE }, duration: 0.22, ease: "power2.out" })
+      .to(flood, { attr: { d: FLOOD_FULL }, duration: 0.23, ease: "power2.inOut" });
+  };
+
+  const handleContactLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    setContactHovered(false);
+    const flood = contactFloodRef.current;
+    if (!flood) return;
+
+    if (isReducedMotion) {
+      gsap.set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
+      return;
+    }
+
+    contactFloodTlRef.current?.kill();
+    contactFloodTlRef.current = gsap
+      .timeline()
+      .to(flood, { attr: { d: FLOOD_EXIT_CURVE }, duration: 0.22, ease: "power2.out" })
+      .to(flood, { attr: { d: FLOOD_HIDDEN_TOP }, duration: 0.23, ease: "power2.in" })
+      .set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
+  };
+
+  const handleContactClick = () => {
+    if (pathname !== "/") {
+      router.push("/#contact-form");
+      return;
+    }
+
+    const formEl = document.getElementById("contact-form");
+    if (!formEl) return;
+
+    scrollTo(formEl, {
+      offset: -32,
+      duration: isReducedMotion ? 0 : 1.25,
+      immediate: isReducedMotion,
+    });
+
+    // Focus name input once scroll settles so user can type immediately
+    setTimeout(
+      () => {
+        const nameInput = formEl.querySelector<HTMLInputElement>('input[name="name"]');
+        nameInput?.focus({ preventScroll: true });
+      },
+      isReducedMotion ? 50 : 900
+    );
+  };
+
   const shouldHideTrigger =
     projectFocused && !drawerOpen && !menuKeyboardFocused;
+  const shouldHideContact =
+    drawerOpen ||
+    contactVisibleInView ||
+    (projectFocused && !contactFocused);
   const linesLight = drawerOpen || hovered;
 
-  return (
+  const menuContent = (
     <>
       {/* 56px (48px mobile) Rounded Curved-Flood + Looping-X Menu Button */}
       <button
@@ -299,7 +430,7 @@ export default function Navbar() {
         onBlur={() => setMenuKeyboardFocused(false)}
         aria-expanded={drawerOpen}
         aria-label={drawerOpen ? "Close menu" : "Open menu"}
-        className={`fixed top-5 left-5 sm:top-7 sm:left-8 md:left-12 z-[70] w-12 h-12 md:w-14 md:h-14 rounded-[14px] overflow-hidden flex items-center justify-center cursor-pointer select-none transition-[opacity,border-color,background-color] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B0C] focus-visible:ring-offset-2 ${
+        className={`fixed top-5 left-5 sm:top-7 sm:left-8 md:left-12 z-[var(--z-menu-button)] w-12 h-12 md:w-14 md:h-14 rounded-[14px] overflow-hidden flex items-center justify-center cursor-pointer select-none transition-[opacity,border-color,background-color] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B0C] focus-visible:ring-offset-2 ${
           drawerOpen
             ? "bg-[#B83B0C] border-2 border-transparent"
             : "bg-[#F3F2E9] border-2 border-[#541B0D]"
@@ -352,13 +483,78 @@ export default function Navbar() {
         </svg>
       </button>
 
-      {/* Slide-Over Navigation Drawer */}
+      {/* Top-Right Contact Button (sibling of menu button, same metrics & curved rust-red flood) */}
+      <button
+        type="button"
+        onClick={handleContactClick}
+        onPointerEnter={handleContactEnter}
+        onPointerLeave={handleContactLeave}
+        onFocus={() => setContactFocused(true)}
+        onBlur={() => setContactFocused(false)}
+        tabIndex={shouldHideContact ? -1 : 0}
+        aria-hidden={shouldHideContact}
+        className={`fixed top-5 right-5 sm:top-7 sm:right-8 md:right-12 z-[var(--z-menu-button)] h-12 md:h-14 px-4 md:px-5 rounded-[14px] overflow-hidden inline-flex items-center justify-center gap-2 bg-[#F3F2E9] border-2 border-[#541B0D] cursor-pointer select-none transition-opacity duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B0C] focus-visible:ring-offset-2 ${
+          shouldHideContact
+            ? "opacity-0 pointer-events-none"
+            : "opacity-100 pointer-events-auto"
+        }`}
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 56 56"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
+          <path ref={contactFloodRef} d={FLOOD_HIDDEN_BOTTOM} fill="#B83B0C" />
+        </svg>
+
+        {/* Rolling "Contact" label */}
+        <span className="relative z-10 inline-block h-[1.25em] overflow-hidden font-sans text-[16px] font-semibold leading-[1.25]">
+          <span
+            className={`block transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              contactHovered && !isReducedMotion ? "-translate-y-full text-[#F3F2E9]" : "translate-y-0 text-[#541B0D]"
+            }`}
+          >
+            Contact
+          </span>
+          <span
+            aria-hidden="true"
+            className={`block transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] text-[#F3F2E9] ${
+              contactHovered && !isReducedMotion ? "-translate-y-full" : "translate-y-0"
+            }`}
+          >
+            Contact
+          </span>
+        </span>
+
+        {/* Diagonal exit & re-enter arrow */}
+        <span aria-hidden="true" className="relative z-10 inline-block w-4 h-4 overflow-hidden">
+          <ArrowUpRight
+            className={`absolute inset-0 w-4 h-4 transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              contactHovered && !isReducedMotion
+                ? "translate-x-full -translate-y-full text-[#F3F2E9]"
+                : contactHovered
+                  ? "text-[#F3F2E9]"
+                  : "translate-x-0 translate-y-0 text-[#541B0D]"
+            }`}
+          />
+          <ArrowUpRight
+            className={`absolute inset-0 w-4 h-4 text-[#F3F2E9] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              contactHovered && !isReducedMotion
+                ? "translate-x-0 translate-y-0"
+                : "-translate-x-full translate-y-full"
+            }`}
+          />
+        </span>
+      </button>
+
+      {/* Slide-Over Navigation Drawer (portaled directly into document.body at --z-menu-overlay) */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Site Navigation"
         aria-hidden={!drawerOpen}
-        className={`fixed inset-0 z-[60] ${
+        className={`fixed inset-0 h-[100dvh] z-[var(--z-menu-overlay)] ${
           drawerOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
@@ -370,7 +566,7 @@ export default function Navbar() {
         />
 
         <aside
-          className={`relative w-full max-w-[460px] h-[100svh] bg-[#541B0D] text-[#F3F2E9] border-r border-[#F3F2E9]/15 flex flex-col justify-between p-6 sm:p-10 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          className={`relative w-full max-w-[460px] h-[100dvh] bg-[#541B0D] text-[#F3F2E9] border-r border-[#F3F2E9]/15 flex flex-col justify-between p-6 sm:p-10 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -403,7 +599,7 @@ export default function Navbar() {
               >
                 <SlicedRollText
                   text={item.label}
-                  className="font-luckiest-guy text-5xl sm:text-6xl uppercase tracking-[0.03em] leading-[1.02]"
+                  className="font-higher text-6xl sm:text-7xl uppercase tracking-[-0.01em] leading-[1.02]"
                   frontClassName="text-[#F3F2E9]"
                   backClassName="text-[#B83B0C]"
                   staggerMs={38}
@@ -423,4 +619,8 @@ export default function Navbar() {
       </div>
     </>
   );
+
+  // Portal directly into document.body so no parent transform, filter, or z-index traps menu or button
+  if (!mounted) return null;
+  return createPortal(menuContent, document.body);
 }

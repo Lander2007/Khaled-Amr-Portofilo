@@ -395,55 +395,36 @@ export default function ContactForm() {
     setSubmitError(null);
 
     try {
-      // 1. Try Next.js API route first (works when hosted with serverless functions + RESEND_API_KEY)
-      let delivered = false;
-      try {
-        const res = await fetch("/api/contact", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.success) {
-          delivered = true;
-        }
-      } catch {
-        // Static export or unreachable API route — fall through to direct email endpoint
+      const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+
+      if (!accessKey) {
+        setSubmitError(
+          "Web3Forms access key is not configured yet. Add NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY or email kaled.amr0210@gmail.com directly."
+        );
+        return;
       }
 
-      // 2. Fallback for static export (`output: "export"`): deliver directly via FormSubmit AJAX
-      if (!delivered) {
-        const fsRes = await fetch("https://formsubmit.co/ajax/kaled.amr0210@gmail.com", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: values.name.trim(),
-            email: values.email.trim(),
-            _replyto: values.email.trim(),
-            projectType: values.projectType,
-            message: values.message.trim(),
-            _subject: `[Portfolio Inquiry] ${values.name.trim()} — ${values.projectType}`,
-            _template: "table",
-            _captcha: "false",
-            ...(values._gotcha ? { _honey: values._gotcha } : {}),
-          }),
-        });
-        const fsData = await fsRes.json().catch(() => ({}));
-        if (fsRes.ok && (fsData.success === "true" || fsData.success === true)) {
-          delivered = true;
-        } else {
-          setSubmitError(
-            fsData.message ||
-              "Unable to deliver your message right now. Please email kaled.amr0210@gmail.com directly."
-          );
-          return;
-        }
-      }
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          name: values.name.trim(),
+          email: values.email.trim(),
+          subject: `[Portfolio Inquiry] ${values.name.trim()} — ${values.projectType}`,
+          from_name: "Khaled Amr Portfolio",
+          project_scope: values.projectType,
+          message: values.message.trim(),
+          botcheck: values._gotcha || "",
+        }),
+      });
 
-      if (delivered) {
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.success) {
         playSuccessFoldAndFly(() => {
           setIsFolding(false);
           setIsSubmitted(true);
@@ -459,6 +440,11 @@ export default function ContactForm() {
             _gotcha: "",
           });
         });
+      } else {
+        setSubmitError(
+          data.message ||
+            "Unable to deliver your message right now. Please email kaled.amr0210@gmail.com directly."
+        );
       }
     } catch {
       setSubmitError(

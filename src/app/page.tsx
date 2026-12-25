@@ -9,7 +9,7 @@ import CurtainFooter from "@/components/layout/CurtainFooter";
 export default function HomePage() {
   return (
     <>
-      <main className="relative z-10 w-full min-h-screen bg-[#F3F2E9] text-[#541B0D]">
+      <main className="relative z-[var(--z-page)] w-full min-h-screen bg-[#F3F2E9] text-[#541B0D]">
         {/* One-time session intro loader (skipped on repeat visit, deep links & reduced motion) */}
         <IntroLoader />
 
