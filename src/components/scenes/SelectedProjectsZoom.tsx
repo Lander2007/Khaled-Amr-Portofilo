@@ -156,12 +156,15 @@ const SelectedProjectsZoom = forwardRef<HTMLElement>(function SelectedProjectsZo
       };
     });
 
+    // Swap King Store (el-king1) out of the 5×3 grid so Co-Fix takes its tile (all projects stay in Archive)
+    const gridPool = archive.filter((p) => p.slug !== "el-king1");
+
     let archiveCursor = 0;
     for (let i = 0; i < 15; i++) {
       if (!slots[i]) {
         const col = i % 5;
         const row = Math.floor(i / 5);
-        const proj = archive[archiveCursor % archive.length];
+        const proj = gridPool[archiveCursor % gridPool.length];
         archiveCursor += 1;
         slots[i] = {
           id: `slot-${col}-${row}`,

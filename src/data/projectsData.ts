@@ -78,7 +78,7 @@ export const PROJECTS: CaseStudy[] = [
       "Sub-second Navigation & Zero Layout Shift",
     ],
     nextSlug: "retone",
-    prevSlug: "appexy",
+    prevSlug: "co-fix",
   },
   {
     slug: "retone",
@@ -512,8 +512,8 @@ export const PROJECTS: CaseStudy[] = [
     liveUrl: "https://pharoh-view.vercel.app/",
     githubUrl: "https://github.com/Lander2007/Pharoh-view",
     featured: false,
-    coverImage: "/projects/pharoh-view.png",
-    galleryImages: ["/projects/pharoh-view.png"],
+    coverImage: "/projects/pharowview.png",
+    galleryImages: ["/projects/pharowview.png"],
     techStack: [
       "React",
       "WebXR",
@@ -559,8 +559,8 @@ export const PROJECTS: CaseStudy[] = [
     liveUrl: "https://02-health.vercel.app/",
     githubUrl: "https://github.com/Lander2007/02Health",
     featured: false,
-    coverImage: "/projects/02health.png",
-    galleryImages: ["/projects/02health.png"],
+    coverImage: "/projects/02Health-redesign.png",
+    galleryImages: ["/projects/02Health-redesign.png"],
     techStack: [
       "React",
       "Tailwind CSS",
@@ -591,58 +591,12 @@ export const PROJECTS: CaseStudy[] = [
       "Sub-50ms Emergency Alert Dispatch",
       "Production Vercel Platform",
     ],
-    nextSlug: "savior",
+    nextSlug: "furni",
     prevSlug: "pharoh-view",
   },
   {
-    slug: "savior",
-    num: "13",
-    title: "Saviora",
-    subtitle: "Fine Dining & Luxury Culinary Experience",
-    category: "Web Platforms",
-    role: "Frontend Designer & Developer",
-    year: "2026",
-    status: "Hospitality Web Platform",
-    liveUrl: "https://savior-rosy.vercel.app/",
-    githubUrl: "https://github.com/Lander2007/Savior",
-    featured: false,
-    coverImage: "/projects/savior.png",
-    galleryImages: ["/projects/savior.png"],
-    techStack: [
-      "React",
-      "Tailwind CSS",
-      "JavaScript",
-      "REST API",
-    ],
-    overview:
-      "An immersive, upscale digital destination crafted for a luxury culinary experience. Saviora pairs rich visual storytelling with elegant layout architecture, allowing guests to explore seasonal gourmet menus, reserve private dining tables, and experience the restaurant's sophisticated atmosphere online.",
-    challenge:
-      "Translating the sensory richness of an upscale physical dining venue into a digital medium with smooth table booking workflows.",
-    solution:
-      "Structured an experiential landing narrative with culinary photography, interactive course menus, and a multi-step table reservation widget.",
-    keyDecisions: [
-      {
-        title: "Interactive Course Menu Tabs",
-        description:
-          "Engineered category selectors for Appetizers, Main Courses, Desserts, and Sommelier pairings with dietary badge filters.",
-      },
-      {
-        title: "Seamless Reservation Flow",
-        description:
-          "Created an instant booking modal with date, guest count, and seating area selectors with instant confirmation feedback.",
-      },
-    ],
-    verifiableMetrics: [
-      "Hospitality Booking Architecture",
-      "Interactive Multi-Course Menu",
-      "Production Vercel Deployment",
-    ],
-    nextSlug: "furni",
-    prevSlug: "02health",
-  },
-  {
     slug: "furni",
-    num: "14",
+    num: "13",
     title: "Furni Living Store",
     subtitle: "Interior E-Commerce & Responsive Furniture Catalog",
     category: "E-Commerce & RTL",
@@ -684,11 +638,11 @@ export const PROJECTS: CaseStudy[] = [
       "GitHub Pages Production Build",
     ],
     nextSlug: "appexy",
-    prevSlug: "savior",
+    prevSlug: "02health",
   },
   {
     slug: "appexy",
-    num: "15",
+    num: "14",
     title: "Appexy",
     subtitle: "SaaS Product Showcase & Conversion Landing Page",
     category: "Creative Tech & Tools",
@@ -729,8 +683,100 @@ export const PROJECTS: CaseStudy[] = [
       "Interactive Pricing Engine",
       "Live Production GitHub Pages",
     ],
-    nextSlug: "codesystem",
+    nextSlug: "echo-time",
     prevSlug: "furni",
+  },
+  {
+    slug: "echo-time",
+    num: "15",
+    title: "Echo Time",
+    subtitle: "Architectural Skill-Exchange & Community Platform",
+    category: "Web Platforms",
+    role: "Frontend Architect & Motion Designer",
+    year: "2026",
+    status: "Production Web Platform",
+    liveUrl: "https://echo-time-opal.vercel.app/",
+    githubUrl: "https://github.com/Lander2007",
+    featured: false,
+    coverImage: "/projects/echo-time.png",
+    galleryImages: ["/projects/echo-time.png"],
+    techStack: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "GSAP",
+    ],
+    overview:
+      "An editorial skill-exchange web platform built around a crisp architectural grid, mechanical split-shutter entrance framing, and structured discovery flows connecting members across community, solution, and learning sections.",
+    challenge:
+      "Combining expressive kinetic poster framing with clear navigation for discovery, onboarding, and community sections.",
+    solution:
+      "Engineered a disciplined Swiss-grid layout with deep cobalt accents, crisp hairline rules, and streamlined section choreography.",
+    keyDecisions: [
+      {
+        title: "Split-Shutter Focal Reveal",
+        description:
+          "Framed the hero experience inside an animated vertical shutter stage echoing analog mechanical typography.",
+      },
+      {
+        title: "Structured Multi-Section Navigation",
+        description:
+          "Organized key flows—Why Echo Time, The Solution, How It Works, Discover, Community, and FAQs—inside a persistent top rail.",
+      },
+    ],
+    verifiableMetrics: [
+      "Live Production Vercel Platform",
+      "Architectural Grid Design System",
+      "Responsive Discovery Flows",
+    ],
+    nextSlug: "co-fix",
+    prevSlug: "appexy",
+  },
+  {
+    slug: "co-fix",
+    num: "16",
+    title: "Co-Fix",
+    subtitle: "Bilingual Civic Action & Verified Repair Platform",
+    category: "E-Commerce & RTL",
+    role: "Frontend Developer & UI Engineer",
+    year: "2026",
+    status: "Production Web Platform",
+    liveUrl: "https://co-fix-woad.vercel.app/",
+    githubUrl: "https://github.com/Lander2007",
+    featured: false,
+    coverImage: "/projects/co-fix.png",
+    galleryImages: ["/projects/co-fix.png"],
+    techStack: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "i18n / RTL",
+    ],
+    overview:
+      "A citizen-powered community reporting and verified repair platform featuring bilingual Arabic/English support, before-and-after proof tracking, volunteer coordination, and a streamlined Report Now workflow.",
+    challenge:
+      "Making civic reporting fast, welcoming, and fully accessible across both Arabic RTL and English LTR layouts.",
+    solution:
+      "Paired bold editorial illustration and marquee ticker energy with clear action paths for reporting issues, browsing resolved fixes, and volunteering.",
+    keyDecisions: [
+      {
+        title: "Native Bilingual Toggle (AR / EN)",
+        description:
+          "Supported seamless direction switching and optical typography parity across Arabic and English interfaces.",
+      },
+      {
+        title: "Action-First Reporting Flow",
+        description:
+          "Placed persistent Report Now, Resolved, and Volunteer controls directly in the top pill navigation bar.",
+      },
+    ],
+    verifiableMetrics: [
+      "Live Production Vercel Platform",
+      "Bilingual Arabic RTL / English LTR",
+      "Before & After Proof Workflows",
+    ],
+    nextSlug: "codesystem",
+    prevSlug: "echo-time",
   },
 ];
 
