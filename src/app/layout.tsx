@@ -81,7 +81,7 @@ export default function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var nav=performance.getEntriesByType('navigation')[0];var isReload=nav&&nav.type==='reload';if((!isReload&&sessionStorage.getItem('ka-intro-v4')==='1')||location.hash||location.pathname!=='/'){document.documentElement.setAttribute('data-intro-skip','true');}}catch(e){}`,
+            __html: `try{var nav=performance.getEntriesByType('navigation')[0];var isReload=nav&&nav.type==='reload';if(location.pathname!=='/'||(!isReload&&(sessionStorage.getItem('ka-intro-v5')==='1'||location.hash))){document.documentElement.setAttribute('data-intro-skip','true');}}catch(e){}`,
           }}
         />
       </head>

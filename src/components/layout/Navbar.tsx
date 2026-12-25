@@ -1,9 +1,27 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { gsap } from "gsap";
 import BrandLogo from "@/components/ui/BrandLogo";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+
+// Curved liquid flood SVG paths inside 56×56 viewBox
+const FLOOD_HIDDEN_BOTTOM = "M0,56 Q28,56 56,56 L56,56 L0,56 Z";
+const FLOOD_ENTER_CURVE = "M0,32 Q28,8 56,32 L56,56 L0,56 Z";
+const FLOOD_FULL = "M0,0 Q28,0 56,0 L56,56 L0,56 Z";
+const FLOOD_EXIT_CURVE = "M0,0 L56,0 L56,24 Q28,48 0,24 Z";
+const FLOOD_HIDDEN_TOP = "M0,0 L56,0 L56,0 Q28,0 0,0 Z";
+
+// Continuous looping SVG paths ending on OPPOSITE centered X diagonals (crossing at 28,28):
+// Line 1: top offset right -> loops around top-right -> "/" diagonal (38,18 -> 18,38)
+const LINE1_D = "M 22,22 H 38 C 48,22 48,8 38,18 L 18,38";
+// Line 2: bottom offset left -> loops around left -> "\" diagonal (18,18 -> 38,38)
+const LINE2_D = "M 34,34 H 18 C 8,34 8,8 18,18 L 38,38";
+
+const CLOSED_DASH = 16;
+const OPEN_DASH = 28.284; // exact diagonal length sqrt(20^2 + 20^2)
 
 interface NavItem {
   id: string;
@@ -105,9 +123,17 @@ function SlicedRollText({
 
 export default function Navbar() {
   const pathname = usePathname();
+  const isReducedMotion = usePrefersReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [projectFocused, setProjectFocused] = useState(false);
   const [menuKeyboardFocused, setMenuKeyboardFocused] = useState(false);
+
+  const floodPathRef = useRef<SVGPathElement>(null);
+  const line1Ref = useRef<SVGPathElement>(null);
+  const line2Ref = useRef<SVGPathElement>(null);
+  const morphTlRef = useRef<gsap.core.Timeline | null>(null);
+  const floodTlRef = useRef<gsap.core.Timeline | null>(null);
 
   // Fade menu button out while a full-bleed project screenshot is focused,
   // unless the drawer is open or the button receives keyboard focus.
@@ -152,69 +178,179 @@ export default function Navbar() {
     [pathname]
   );
 
+  // Build ONE reversible GSAP timeline for the looping-X dash morph (never leaves half state)
+  useEffect(() => {
+    const p1 = line1Ref.current;
+    const p2 = line2Ref.current;
+    if (!p1 || !p2) return;
+
+    const l1 = p1.getTotalLength();
+    const l2 = p2.getTotalLength();
+
+    gsap.set(p1, { strokeDasharray: `${CLOSED_DASH} ${l1}`, strokeDashoffset: 0 });
+    gsap.set(p2, { strokeDasharray: `${CLOSED_DASH} ${l2}`, strokeDashoffset: 0 });
+
+    const tl = gsap.timeline({ paused: true });
+    tl.to(
+      p1,
+      {
+        strokeDasharray: `${OPEN_DASH} ${l1}`,
+        strokeDashoffset: -(l1 - OPEN_DASH),
+        duration: 0.6,
+        ease: "power3.inOut",
+      },
+      0
+    );
+    tl.to(
+      p2,
+      {
+        strokeDasharray: `${OPEN_DASH} ${l2}`,
+        strokeDashoffset: -(l2 - OPEN_DASH),
+        duration: 0.6,
+        ease: "power3.inOut",
+      },
+      0
+    );
+
+    morphTlRef.current = tl;
+    return () => {
+      tl.kill();
+      morphTlRef.current = null;
+    };
+  }, []);
+
+  // Play or reverse the single timeline smoothly (instant on reduced motion)
+  useEffect(() => {
+    const tl = morphTlRef.current;
+    const flood = floodPathRef.current;
+    if (!tl) return;
+
+    if (isReducedMotion) {
+      tl.progress(drawerOpen ? 1 : 0);
+      if (flood) gsap.set(flood, { attr: { d: drawerOpen ? FLOOD_FULL : FLOOD_HIDDEN_BOTTOM } });
+      return;
+    }
+
+    if (drawerOpen) {
+      floodTlRef.current?.kill();
+      if (flood) gsap.to(flood, { attr: { d: FLOOD_FULL }, duration: 0.25, ease: "power2.out" });
+      tl.play();
+    } else {
+      tl.reverse();
+      if (flood && !hovered) {
+        floodTlRef.current?.kill();
+        gsap.to(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM }, duration: 0.35, ease: "power2.inOut" });
+      }
+    }
+  }, [drawerOpen, hovered, isReducedMotion]);
+
+  const handlePointerEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse" || drawerOpen) return;
+    setHovered(true);
+    const flood = floodPathRef.current;
+    if (!flood) return;
+
+    if (isReducedMotion) {
+      gsap.set(flood, { attr: { d: FLOOD_FULL } });
+      return;
+    }
+
+    floodTlRef.current?.kill();
+    gsap.set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
+    floodTlRef.current = gsap
+      .timeline()
+      .to(flood, { attr: { d: FLOOD_ENTER_CURVE }, duration: 0.22, ease: "power2.out" })
+      .to(flood, { attr: { d: FLOOD_FULL }, duration: 0.23, ease: "power2.inOut" });
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    setHovered(false);
+    if (drawerOpen) return;
+    const flood = floodPathRef.current;
+    if (!flood) return;
+
+    if (isReducedMotion) {
+      gsap.set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
+      return;
+    }
+
+    floodTlRef.current?.kill();
+    floodTlRef.current = gsap
+      .timeline()
+      .to(flood, { attr: { d: FLOOD_EXIT_CURVE }, duration: 0.22, ease: "power2.out" })
+      .to(flood, { attr: { d: FLOOD_HIDDEN_TOP }, duration: 0.23, ease: "power2.in" })
+      .set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
+  };
+
   const shouldHideTrigger =
     projectFocused && !drawerOpen && !menuKeyboardFocused;
+  const linesLight = drawerOpen || hovered;
 
   return (
     <>
-      {/* Minimal Upper-Left Sharp Menu Bar — Sculpted K Logo + Sliced-Letter Menu */}
-      <div
-        className={`fixed top-5 left-5 sm:top-7 sm:left-8 md:left-12 z-50 select-none flex items-stretch transition-opacity duration-300 ${
+      {/* 56px (48px mobile) Rounded Curved-Flood + Looping-X Menu Button */}
+      <button
+        type="button"
+        onClick={() => setDrawerOpen((prev) => !prev)}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onFocus={() => setMenuKeyboardFocused(true)}
+        onBlur={() => setMenuKeyboardFocused(false)}
+        aria-expanded={drawerOpen}
+        aria-label={drawerOpen ? "Close menu" : "Open menu"}
+        className={`fixed top-5 left-5 sm:top-7 sm:left-8 md:left-12 z-[70] w-12 h-12 md:w-14 md:h-14 rounded-[14px] overflow-hidden flex items-center justify-center cursor-pointer select-none transition-[opacity,border-color,background-color] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B0C] focus-visible:ring-offset-2 ${
+          drawerOpen
+            ? "bg-[#B83B0C] border-2 border-transparent"
+            : "bg-[#F3F2E9] border-2 border-[#541B0D]"
+        } ${
           shouldHideTrigger
             ? "opacity-0 pointer-events-none"
             : "opacity-100 pointer-events-auto"
         }`}
       >
-        <Link
-          href="/#hero"
-          aria-label="Khaled Amr — Home"
-          onFocus={() => setMenuKeyboardFocused(true)}
-          onBlur={() => setMenuKeyboardFocused(false)}
-          onClick={(e) => {
-            if (pathname === "/") {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-          }}
-          className="group inline-flex items-center justify-center p-1.5 rounded-none border border-r-0 border-[#541B0D]/35 bg-[#F3F2E9] hover:border-[#541B0D] transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B0C] focus-visible:ring-offset-2"
+        {/* Curved Rust-Red Liquid Flood SVG */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 56 56"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
         >
-          <BrandLogo className="w-8 h-8" />
-        </Link>
+          <path ref={floodPathRef} d={FLOOD_HIDDEN_BOTTOM} fill="#B83B0C" />
+        </svg>
 
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(true)}
-          onFocus={() => setMenuKeyboardFocused(true)}
-          onBlur={() => setMenuKeyboardFocused(false)}
-          aria-expanded={drawerOpen}
-          aria-label="Open navigation menu"
-          className="group relative overflow-hidden inline-flex items-center gap-3.5 px-5 py-2.5 rounded-none border border-[#541B0D]/35 bg-[#F3F2E9] text-[#541B0D] transition-colors duration-350 ease-[cubic-bezier(0.76,0,0.24,1)] hover:border-[#541B0D] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B0C] focus-visible:ring-offset-2"
+        {/* Two Offset Lines -> Looping Path Travel -> X */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 56 56"
+          className="relative z-10 w-full h-full pointer-events-none overflow-visible"
         >
-          {/* Solid Dark Brown Curtain Sweep */}
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 bg-[#541B0D] translate-y-full group-hover:translate-y-0 transition-transform duration-400 ease-[cubic-bezier(0.76,0,0.24,1)]"
+          <path
+            ref={line1Ref}
+            d={LINE1_D}
+            fill="none"
+            stroke={linesLight ? "#F3F2E9" : "#541B0D"}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            style={{
+              transform: !drawerOpen && hovered ? "translateX(-4px)" : "translateX(0px)",
+              transition: "transform 380ms cubic-bezier(0.22, 1, 0.36, 1), stroke 220ms ease",
+            }}
           />
-
-          {/* Dual Architectural Hairlines */}
-          <span
-            aria-hidden="true"
-            className="relative z-10 flex flex-col justify-center gap-[4px] w-4"
-          >
-            <span className="h-[1.5px] w-4 bg-[#541B0D] group-hover:bg-[#F3F2E9] transition-all duration-350 ease-[cubic-bezier(0.76,0,0.24,1)]" />
-            <span className="h-[1.5px] w-2.5 group-hover:w-4 bg-[#B83B0C] group-hover:bg-[#F3F2E9] transition-all duration-350 ease-[cubic-bezier(0.76,0,0.24,1)]" />
-          </span>
-
-          {/* Sliced 3D Rolling Letters */}
-          <SlicedRollText
-            text="Menu"
-            className="relative z-10 font-luckiest-guy text-[16px] tracking-[0.04em] leading-[1.15]"
-            frontClassName="text-[#541B0D]"
-            backClassName="text-[#F3F2E9]"
-            staggerMs={42}
+          <path
+            ref={line2Ref}
+            d={LINE2_D}
+            fill="none"
+            stroke={linesLight ? "#F3F2E9" : "#541B0D"}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            style={{
+              transform: !drawerOpen && hovered ? "translateX(4px)" : "translateX(0px)",
+              transition: "transform 380ms cubic-bezier(0.22, 1, 0.36, 1), stroke 220ms ease",
+            }}
           />
-        </button>
-      </div>
+        </svg>
+      </button>
 
       {/* Slide-Over Navigation Drawer */}
       <div
@@ -238,10 +374,11 @@ export default function Navbar() {
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          {/* Drawer Header */}
-          <div className="flex items-center justify-between">
+          {/* Drawer Header: BrandLogo aligned right so it never touches the floating X button */}
+          <div className="h-14 shrink-0 flex items-center justify-end">
             <Link
               href="/#hero"
+              aria-label="Khaled Amr — Home"
               onClick={(e) => {
                 setDrawerOpen(false);
                 if (pathname === "/") {
@@ -249,32 +386,13 @@ export default function Navbar() {
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }
               }}
-              className="group inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3F2E9]"
+              className="group inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3F2E9]"
             >
-              <BrandLogo className="w-9 h-9" />
+              <BrandLogo className="w-10 h-10" />
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              aria-label="Close navigation menu"
-              className="group relative overflow-hidden inline-flex items-center gap-3 px-5 py-2.5 rounded-none border border-[#F3F2E9]/35 text-[#F3F2E9] hover:border-[#F3F2E9] transition-colors duration-350 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#F3F2E9]"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 bg-[#F3F2E9] translate-y-full group-hover:translate-y-0 transition-transform duration-400 ease-[cubic-bezier(0.76,0,0.24,1)]"
-              />
-              <SlicedRollText
-                text="Close"
-                className="relative z-10 font-luckiest-guy text-[16px] tracking-[0.04em] leading-[1.15]"
-                frontClassName="text-[#F3F2E9]"
-                backClassName="text-[#541B0D]"
-                staggerMs={36}
-              />
-            </button>
           </div>
 
-          {/* Drawer Links — Sliced 3D Rolling Letters */}
+          {/* Drawer Links — Sliced 3D Rolling Letters in Luckiest Guy */}
           <nav className="flex flex-col divide-y divide-[#F3F2E9]/15 border-y border-[#F3F2E9]/15 my-auto">
             {NAV_ITEMS.map((item) => (
               <Link

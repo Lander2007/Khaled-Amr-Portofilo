@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-const SESSION_KEY = "ka-intro-v4";
+const SESSION_KEY = "ka-intro-v5";
 const HERO_WORDMARK = "KHALED AMR";
 const HERO_COPY =
   "Designing and engineering refined web architectures with intentional motion and typographic precision.";
@@ -84,8 +84,11 @@ export default function IntroLoader() {
       alreadySeen = false;
     }
 
-    const isDeepLink = Boolean(window.location.hash) || window.location.pathname !== "/";
-    if (isReducedMotion || alreadySeen || isDeepLink) {
+    // Skip only on non-root routes, reduced motion, or in-app return in the same session.
+    // Always replay on explicit page reload (even if URL has a #section hash).
+    const isCaseStudyRoute = window.location.pathname !== "/";
+    const isHashNavigation = !isReload && Boolean(window.location.hash);
+    if (isReducedMotion || alreadySeen || isCaseStudyRoute || isHashNavigation) {
       finishIntro();
       return;
     }
