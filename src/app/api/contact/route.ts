@@ -91,6 +91,10 @@ export async function POST(req: NextRequest) {
 
     const validProjectTypes = [
       "Website Development",
+      "Frontend Architecture",
+      "Design System / UI Engineering",
+      "Interactive Portfolio / Motion",
+      "E-Commerce & Arabic RTL",
       "Frontend Development",
       "UI/UX Design",
       "Collaboration",

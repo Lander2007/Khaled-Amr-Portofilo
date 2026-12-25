@@ -395,15 +395,54 @@ export default function ContactForm() {
     setSubmitError(null);
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      // 1. Try Next.js API route first (works when hosted with serverless functions + RESEND_API_KEY)
+      let delivered = false;
+      try {
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          delivered = true;
+        }
+      } catch {
+        // Static export or unreachable API route — fall through to direct email endpoint
+      }
 
-      const data = await res.json().catch(() => ({}));
+      // 2. Fallback for static export (`output: "export"`): deliver directly via FormSubmit AJAX
+      if (!delivered) {
+        const fsRes = await fetch("https://formsubmit.co/ajax/kaled.amr0210@gmail.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: values.name.trim(),
+            email: values.email.trim(),
+            _replyto: values.email.trim(),
+            projectType: values.projectType,
+            message: values.message.trim(),
+            _subject: `[Portfolio Inquiry] ${values.name.trim()} — ${values.projectType}`,
+            _template: "table",
+            _honey: values._gotcha,
+          }),
+        });
+        const fsData = await fsRes.json().catch(() => ({}));
+        if (fsRes.ok && (fsData.success === "true" || fsData.success === true)) {
+          delivered = true;
+        } else {
+          setSubmitError(
+            fsData.message ||
+              "Unable to deliver your message right now. Please email kaled.amr0210@gmail.com directly."
+          );
+          return;
+        }
+      }
 
-      if (res.ok && data.success) {
+      if (delivered) {
         playSuccessFoldAndFly(() => {
           setIsFolding(false);
           setIsSubmitted(true);
@@ -419,15 +458,10 @@ export default function ContactForm() {
             _gotcha: "",
           });
         });
-      } else {
-        setSubmitError(
-          data.error ||
-            "Unable to deliver your message right now. Please email directly."
-        );
       }
     } catch {
       setSubmitError(
-        "Network error while sending message. Please try again or email directly."
+        "Network error while sending message. Please try again or email kaled.amr0210@gmail.com directly."
       );
     } finally {
       setIsSubmitting(false);
