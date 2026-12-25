@@ -539,8 +539,8 @@ export default function SceneBehindTheWork() {
             Behind the work
           </h2>
           <p
-            style={{ fontSize: "clamp(30px, 4.8vw, 80px)" }}
-            className="font-manrope font-semibold tracking-[-0.025em] leading-[1.12] text-[#B83B0C] max-w-[21ch]"
+            style={{ fontSize: "clamp(22px, 4.2vw, 68px)" }}
+            className="font-manrope font-semibold tracking-[-0.025em] leading-[1.14] text-[#B83B0C] max-w-[22ch]"
           >
             {STATEMENT}
           </p>
@@ -722,8 +722,8 @@ export default function SceneBehindTheWork() {
             >
               <p
                 aria-label={STATEMENT}
-                style={{ fontSize: "clamp(30px, 5.1vw, 84px)" }}
-                className="font-manrope font-semibold tracking-[-0.03em] leading-[1.06] max-w-[20ch] text-center will-change-transform"
+                style={{ fontSize: "clamp(22px, 4.2vw, 68px)" }}
+                className="font-manrope font-semibold tracking-[-0.03em] leading-[1.12] max-w-[22ch] px-2 text-center will-change-transform"
               >
                 {WORD_META.map((wm, wIdx) => (
                   <span
