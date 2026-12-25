@@ -427,7 +427,8 @@ export default function ContactForm() {
             message: values.message.trim(),
             _subject: `[Portfolio Inquiry] ${values.name.trim()} — ${values.projectType}`,
             _template: "table",
-            _honey: values._gotcha,
+            _captcha: "false",
+            ...(values._gotcha ? { _honey: values._gotcha } : {}),
           }),
         });
         const fsData = await fsRes.json().catch(() => ({}));
