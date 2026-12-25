@@ -548,7 +548,7 @@ export default function SceneBehindTheWork() {
 
         <section className="w-full bg-[#F3F2E9] text-[#541B0D] px-6 sm:px-10 md:px-14 py-24">
           <div className="max-w-[1520px] mx-auto space-y-6">
-            <h3 className="font-higher uppercase tracking-[-0.01em] leading-[0.92] text-[clamp(3.6rem,8.5vw,8.2rem)]">
+            <h3 className="font-manrope font-bold tracking-[-0.035em] leading-[1.04] text-[clamp(2.8rem,6.6vw,6.2rem)]">
               {P1_TITLE}
             </h3>
             <p className="font-sans text-[18px] leading-[1.6] text-[#541B0D]/80 max-w-[52ch]">
@@ -559,7 +559,7 @@ export default function SceneBehindTheWork() {
 
         <section className="w-full bg-[#B83B0C] text-[#F3F2E9] px-6 sm:px-10 md:px-14 py-24">
           <div className="max-w-[1520px] mx-auto space-y-6">
-            <h3 className="font-higher uppercase tracking-[-0.01em] leading-[0.92] text-[clamp(3.6rem,8.5vw,8.2rem)]">
+            <h3 className="font-manrope font-bold tracking-[-0.035em] leading-[1.04] text-[clamp(2.8rem,6.6vw,6.2rem)]">
               {P2_TITLE}
             </h3>
             <p className="font-sans text-[18px] leading-[1.6] text-[#F3F2E9]/90 max-w-[52ch]">
@@ -570,7 +570,7 @@ export default function SceneBehindTheWork() {
 
         <section className="w-full bg-[#541B0D] text-[#F3F2E9] px-6 sm:px-10 md:px-14 py-24">
           <div className="max-w-[1520px] mx-auto space-y-6">
-            <h3 className="font-higher uppercase tracking-[-0.01em] leading-[0.92] text-[clamp(3.6rem,8.5vw,8.2rem)]">
+            <h3 className="font-manrope font-bold tracking-[-0.035em] leading-[1.04] text-[clamp(2.8rem,6.6vw,6.2rem)]">
               {P3_TITLE_EN}
             </h3>
             <p className="font-sans text-[18px] leading-[1.6] text-[#F3F2E9]/88 max-w-[52ch]">
@@ -898,7 +898,7 @@ export default function SceneBehindTheWork() {
           <div className="relative z-10 w-full max-w-[1520px] mx-auto space-y-8 sm:space-y-10">
             <h3
               aria-label={P1_TITLE}
-              className="font-higher uppercase tracking-[-0.01em] leading-[0.92] text-[#541B0D] text-[clamp(3.6rem,8.5vw,8.2rem)] max-w-[16ch]"
+              className="font-manrope font-bold tracking-[-0.035em] leading-[1.04] text-[#541B0D] text-[clamp(2.6rem,6.4vw,6rem)] max-w-[16ch]"
             >
               {P1_TITLE.split(" ").map((word, wIdx, arr) => (
                 <span key={wIdx} className="inline-block whitespace-nowrap">
@@ -950,7 +950,7 @@ export default function SceneBehindTheWork() {
             <div className="overflow-hidden py-2 -my-2">
               <h3
                 ref={p2TitleRef}
-                className="font-higher uppercase tracking-[-0.01em] leading-[0.92] text-[#F3F2E9] text-[clamp(3.6rem,8.5vw,8.2rem)] will-change-transform"
+                className="font-manrope font-bold tracking-[-0.035em] leading-[1.06] text-[#F3F2E9] text-[clamp(2.6rem,6.4vw,6rem)] pb-2 will-change-transform"
               >
                 {P2_TITLE}
               </h3>
@@ -992,7 +992,7 @@ export default function SceneBehindTheWork() {
               <h3
                 ref={p3EnTitleRef}
                 dir="ltr"
-                className="col-start-1 row-start-1 text-left font-higher uppercase tracking-[-0.01em] leading-[0.98] text-[#F3F2E9] text-[clamp(3.2rem,8vw,7.8rem)] pb-2 will-change-[clip-path]"
+                className="col-start-1 row-start-1 text-left font-manrope font-bold tracking-[-0.035em] leading-[1.12] text-[#F3F2E9] text-[clamp(2.4rem,6vw,5.6rem)] pb-2 will-change-[clip-path]"
               >
                 {P3_TITLE_EN}
               </h3>
