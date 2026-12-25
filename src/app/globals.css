@@ -1,170 +1,108 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Higher";
+  src: url("/fonts/Higher.otf") format("opentype"),
+       url("/fonts/Higher.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Luckiest Guy";
+  src: url("/fonts/LuckiestGuy.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root,
-[data-theme="milk"] {
+[data-theme="milk"],
+[data-theme="plum"] {
+  --font-higher: "Higher", Impact, sans-serif;
+  --font-montserrat: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-space-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-monument: "Higher", Impact, sans-serif;
+  --font-condensed: "Higher", Impact, sans-serif;
   --font-syne: "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Instrument Serif", Georgia, Cambria, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "Space Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --bg-canvas: #FFF3E6; /* Signature Warm Milk canvas — NEVER pure white */
-  --bg-surface: #F6E7D7; /* Warm Milk card/section surface — NO #FFFFFF */
-  --bg-elevated: #EDD9C4; /* Deeper tactile Warm Milk for elevated panels/hover */
-  --ink-primary: #381932; /* Signature Deep Plum primary typography & structural ink */
-  --ink-secondary: rgba(56, 25, 50, 0.78); /* Rich Plum secondary text */
-  --ink-muted: rgba(56, 25, 50, 0.50); /* Muted Plum metadata & captions */
-  --grid-line: rgba(56, 25, 50, 0.085); /* Subtle Deep Plum architectural grid lines */
-  --border-hairline: rgba(56, 25, 50, 0.18); /* Crisp Deep Plum borders */
-  --accent-lime: #D4FF33;
-  --accent-orange: #FF4D1C;
-  --watermark-fill: rgba(56, 25, 50, 0.065); /* Warm Plum-tinted background wordwalls */
-  --watermark-stroke: transparent;
 
-  /* Editorial AMR Tilt Badge Variables (Light Mode: Solid Deep Plum bg, Crisp Acid Lime text) */
-  --amr-badge-bg: #381932;
-  --amr-badge-border: #381932;
-  --amr-badge-ink: #D4FF33;
+  /* Geometric Specimen × Layered Typography Palette */
+  --bg-canvas: #F3F2E9; /* Warm Off-White / Cream */
+  --bg-surface: #EAE8DC; /* Tactile Archival Surface */
+  --bg-elevated: #E1DFD0; /* Elevated Specimen Paper */
+  --ink-primary: #541B0D; /* Dark Brown Structural Ink */
+  --ink-secondary: rgba(84, 27, 13, 0.78);
+  --ink-muted: rgba(84, 27, 13, 0.54);
+  --grid-line: rgba(84, 27, 13, 0.09);
+  --border-hairline: rgba(84, 27, 13, 0.2);
 
-  /* Backward Compatible Aliases */
-  --bg-primary: var(--bg-canvas);
-  --surface-primary: var(--bg-canvas);
-  --surface-secondary: var(--bg-surface);
-  --surface-elevated: var(--bg-elevated);
-  --surface-inverse: #0B0A0E;
-  --text-primary: var(--ink-primary);
-  --text-muted: var(--ink-muted);
-  --border-subtle: var(--border-hairline);
-  --plum: #381932;
-  --milk: #FFF3E6;
-  --lime: #D4FF33;
-  --orange: #FF4D1C;
-}
-
-/* ========================================================================= */
-/* RHYTHMIC POLARITY ALTERNATION: SOLID DEEP PLUM SECTIONS IN LIGHT MODE     */
-/* ========================================================================= */
-
-html[data-theme="milk"] #work,
-:root:not([data-theme="plum"]) #work,
-html[data-theme="milk"] #skills,
-:root:not([data-theme="plum"]) #skills,
-html[data-theme="milk"] #contact,
-:root:not([data-theme="plum"]) #contact {
-  --bg-canvas: #381932; /* Rich Deep Plum canvas */
-  --bg-surface: #472140; /* Elevated Royal Plum surface for cards/panels */
-  --bg-elevated: #54274C; /* Tactile Royal Plum for hover/inner chips */
-  --ink-primary: #FFF3E6; /* Crisp Warm Milk primary typography */
-  --ink-secondary: rgba(255, 243, 230, 0.78); /* Warm Milk secondary text */
-  --ink-muted: rgba(255, 243, 230, 0.55); /* Muted Warm Milk captions */
-  --grid-line: rgba(255, 243, 230, 0.07); /* Subtle hairline architectural grid */
-  --border-hairline: rgba(255, 243, 230, 0.18); /* Crisp borders on Plum */
-  background-color: #381932 !important;
-  color: #FFF3E6 !important;
-}
-
-[data-theme="plum"] {
-  /* Strict Nocturnal Swiss Minimalist Palette — Pure Deep Obsidian Black */
-  --bg-canvas: #0B0A0E;
-  --bg-surface: #141318;
-  --bg-elevated: #1E1C24;
-  --ink-primary: #FFF3E6;
-  --ink-secondary: rgba(255, 243, 230, 0.75);
-  --ink-muted: rgba(255, 243, 230, 0.55);
-  --grid-line: rgba(255, 243, 230, 0.035);
-  --border-hairline: rgba(255, 243, 230, 0.12);
-  --accent-lime: #D4FF33;
-  --accent-orange: #FF4D1C;
-  /* Monolith architectural wireframe outline */
-  --watermark-fill: transparent;
-  --watermark-stroke: rgba(255, 243, 230, 0.035);
-
-  /* Editorial AMR Tilt Badge Variables (Dark Mode: Solid Acid Lime bg, Bold Deep Obsidian text) */
-  --amr-badge-bg: #D4FF33;
-  --amr-badge-border: #D4FF33;
-  --amr-badge-ink: #0B0A0E;
+  /* Signature Specimen Accents */
+  --accent-terracotta: #B83B0C; /* Deep Burnt Orange */
+  --accent-vermilion: #B83B0C;
+  --accent-espresso: #541B0D; /* Dark Brown Accents */
+  --accent-lime: #B83B0C;
+  --accent-orange: #B83B0C;
+  --watermark-fill: rgba(184, 59, 12, 0.05);
+  --watermark-stroke: rgba(84, 27, 13, 0.14);
 
   /* Backward Compatible Aliases */
   --bg-primary: var(--bg-canvas);
   --surface-primary: var(--bg-canvas);
   --surface-secondary: var(--bg-surface);
   --surface-elevated: var(--bg-elevated);
-  --surface-inverse: #FAF6F0;
+  --surface-inverse: #541B0D;
   --text-primary: var(--ink-primary);
   --text-muted: var(--ink-muted);
-  --border-subtle: var(--border-hairline);
-  --plum: #0B0A0E;
-  --milk: #FFF3E6;
-  --lime: #D4FF33;
-  --orange: #FF4D1C;
+  --border-subtle: rgba(84, 27, 13, 0.18);
+  --plum: #541B0D;
+  --milk: #F3F2E9;
+  --lime: #B83B0C;
+  --orange: #B83B0C;
 }
 
 @theme {
-  --color-plum: #381932;
-  --color-plum-canvas: #0B0A0E;
-  --color-plum-surface: #141318;
-  --color-plum-elevated: #1E1C24;
+  --color-cream: #F4F2EC;
+  --color-bone: #F4F2EC;
+  --color-paper: #ECE9E0;
+  --color-terracotta: #A82E0C;
+  --color-vermilion: #FF4D1C;
+  --color-espresso: #1C1917;
+  --color-ink: #1C1917;
 
-  --color-milk: #FFF3E6;
-  --color-milk-pure: #FFF3E6;
-  --color-milk-muted: #F6E7D7;
-  --color-milk-surface: #F6E7D7;
+  --color-plum: #1C1917;
+  --color-plum-canvas: #1C1917;
+  --color-plum-surface: #26221F;
+  --color-plum-elevated: #322C28;
 
-  --color-lime: #D4FF33;
-  --color-electric-lime: #D4FF33;
+  --color-milk: #F4F2EC;
+  --color-milk-pure: #F4F2EC;
+  --color-milk-muted: #ECE9E0;
+  --color-milk-surface: #ECE9E0;
+
+  --color-lime: #FF4D1C;
+  --color-electric-lime: #FF4D1C;
 
   --color-orange: #FF4D1C;
   --color-international-orange: #FF4D1C;
 
+  --font-specimen: var(--font-six-caps), "Six Caps", sans-serif;
+  --font-montserrat: var(--font-montserrat), "Montserrat", sans-serif;
+  --font-space-mono: var(--font-space-mono), "Space Mono", monospace;
+  --font-anton: var(--font-anton), "Anton", sans-serif;
+  --font-monument: var(--font-six-caps), "Six Caps", sans-serif;
+  --font-condensed: var(--font-six-caps), "Six Caps", sans-serif;
   --font-display: var(--font-syne), "Syne", -apple-system, sans-serif;
   --font-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
-  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
+  --font-mono: var(--font-space-mono), "Space Mono", monospace;
   --font-sans: var(--font-body), "Inter", sans-serif;
 }
 
 * {
   box-sizing: border-box;
-}
-
-/* ========================================================================= */
-/* FLUID THEME CROSSFADE TRANSITION (120FPS DOM COMPOSITOR ACCELERATED)      */
-/* ========================================================================= */
-html,
-body {
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-header,
-nav,
-section,
-main,
-footer,
-article,
-aside,
-div[id],
-section[id],
-.theme-crossfade {
-  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-h1, h2, h3, h4, h5, h6, p, a, button, input, textarea {
-  transition: color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Exclude active motion / canvas / glitch elements from slow theme transitions */
-.glitch-wrapper,
-.glitch-slice,
-.will-change-transform,
-canvas,
-[role="switch"],
-[role="switch"] *,
-.no-theme-transition {
-  transition: none !important;
 }
 
 html {
@@ -174,13 +112,12 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 3.5rem;
 }
 
-/* Offset for fixed navbar anchor navigation */
+/* Offset for sticky navbar anchor navigation */
 section[id], div[id] {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 3.5rem;
 }
 
 body {
@@ -188,7 +125,7 @@ body {
   padding: 0;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -612,4 +549,98 @@ html.vt-switching footer {
 ::view-transition-new(root) {
   z-index: 9998;
 }
+
+/* ========================================================================= */
+/* HIGHER FONT & LAYERED TYPE SPECIMEN OUTLINE UTILITIES                     */
+/* ========================================================================= */
+.font-higher {
+  font-family: "Higher", var(--font-higher), sans-serif;
+  font-weight: 400;
+}
+
+.font-montserrat {
+  font-family: var(--font-montserrat), "Montserrat", sans-serif;
+}
+
+.font-space-mono {
+  font-family: var(--font-space-mono), "Space Mono", monospace;
+}
+
+.font-six-caps {
+  font-family: "Six Caps", Impact, sans-serif;
+  font-weight: 400;
+}
+
+.font-inter-tight {
+  font-family: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-manrope {
+  font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-arabic {
+  font-family: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+}
+
+.font-luckiest-guy {
+  font-family: "Luckiest Guy", Impact, sans-serif !important;
+  font-weight: 400 !important;
+  font-style: normal;
+}
+
+/* Pre-paint skip rule so repeat visits / deep links never flash the intro */
+html[data-intro-skip="true"] #ka-intro-overlay {
+  display: none !important;
+}
+
+/* Override Chrome/Safari autofill light-blue background on inline contact form */
+.ka-inline-input:-webkit-autofill,
+.ka-inline-input:-webkit-autofill:hover,
+.ka-inline-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #F3F2E9 !important;
+  -webkit-box-shadow: 0 0 0 1000px rgba(243, 242, 233, 0.14) inset, 0 0 0 1000px #B83B0C inset !important;
+  box-shadow: 0 0 0 1000px rgba(243, 242, 233, 0.14) inset, 0 0 0 1000px #B83B0C inset !important;
+  caret-color: #F3F2E9 !important;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.ka-inline-input:focus:-webkit-autofill,
+.ka-inline-input:focus:-webkit-autofill:hover,
+.ka-inline-input:focus:-webkit-autofill:focus {
+  -webkit-text-fill-color: #541B0D !important;
+  -webkit-box-shadow: 0 0 0 1000px #F3F2E9 inset !important;
+  box-shadow: 0 0 0 1000px #F3F2E9 inset !important;
+  caret-color: #541B0D !important;
+}
+
+.specimen-outline-brown {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(84, 27, 13, 0.55);
+}
+
+.specimen-outline-orange {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(184, 59, 12, 0.45);
+}
+
+.specimen-fragment-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(84, 27, 13, 0.14);
+}
+
+@media (min-width: 768px) {
+  .specimen-outline-brown {
+    -webkit-text-stroke: 1.35px rgba(84, 27, 13, 0.58);
+  }
+  .specimen-outline-orange {
+    -webkit-text-stroke: 1.2px rgba(184, 59, 12, 0.45);
+  }
+  .specimen-fragment-outline {
+    -webkit-text-stroke: 1.35px rgba(84, 27, 13, 0.14);
+  }
+}
+
+
+
 

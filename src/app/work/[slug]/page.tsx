@@ -1,15 +1,11 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Globe } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Globe } from "lucide-react";
 import { PROJECTS } from "@/data/projectsData";
 import Navbar from "@/components/layout/Navbar";
 import Scene05Contact from "@/components/scenes/Scene05Contact";
-import TiltCard from "@/components/motion/TiltCard";
-import MagneticButton from "@/components/motion/MagneticButton";
-import ImageReveal from "@/components/motion/ImageReveal";
-import TypographicMarquee from "@/components/motion/TypographicMarquee";
-
 
 export async function generateStaticParams() {
   return PROJECTS.map((project) => ({
@@ -26,9 +22,7 @@ export async function generateMetadata({
   const project = PROJECTS.find((p) => p.slug === slug);
 
   if (!project) {
-    return {
-      title: "Project Not Found",
-    };
+    return { title: "Project Not Found" };
   }
 
   return {
@@ -54,73 +48,93 @@ export default async function ProjectCaseStudyPage({
     notFound();
   }
 
-  const prevProject = PROJECTS.find((p) => p.slug === project.prevSlug) || PROJECTS[0];
-  const nextProject = PROJECTS.find((p) => p.slug === project.nextSlug) || PROJECTS[0];
+  const prevProject =
+    PROJECTS.find((p) => p.slug === project.prevSlug) || PROJECTS[0];
+  const nextProject =
+    PROJECTS.find((p) => p.slug === project.nextSlug) || PROJECTS[0];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] selection:bg-[var(--ink-primary)] selection:text-[var(--bg-canvas)]">
+    <div className="min-h-screen bg-[#F3F2E9] text-[#541B0D] selection:bg-[#B83B0C] selection:text-[#F3F2E9]">
       <Navbar />
 
-      <main className="pt-28 sm:pt-36">
-        {/* Top Back Navigation Bar */}
-        <div className="max-w-7xl mx-auto px-6 sm:px-12 md:px-16 pb-8 border-b border-[var(--border-hairline)] flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
-          <MagneticButton strength={0.3} maxOffset={8}>
-            <Link
-              href="/#work"
-              className="flex items-center gap-2 text-[var(--ink-primary)] hover:text-[#D4FF33] transition-colors font-bold"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>RETURN TO WORK CATALOGUE</span>
-            </Link>
-          </MagneticButton>
+      <main className="pt-24 sm:pt-28">
+        {/* Top Return Navigation Strip */}
+        <div className="w-full max-w-[1600px] mx-auto px-5 sm:px-8 md:px-12 pb-6 border-b border-[#541B0D]/20 flex items-center justify-between font-space-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em]">
+          <Link
+            href="/#work"
+            className="inline-flex items-center gap-2 text-[#541B0D] hover:text-[#B83B0C] font-bold transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Selected Work</span>
+          </Link>
 
-          <div className="flex items-center gap-4">
-            <span>PROJECT [{project.num} / {PROJECTS.length.toString().padStart(2, "0")}]</span>
-            <span className="hidden sm:inline-block opacity-40">&bull;</span>
-            <span className="hidden sm:inline-block">{project.year}</span>
+          <div className="flex items-center gap-3 text-[#541B0D]/65">
+            <span>
+              SPECIMEN {project.num} /{" "}
+              {PROJECTS.length.toString().padStart(2, "0")}
+            </span>
+            <span className="hidden sm:inline">/</span>
+            <span className="hidden sm:inline">{project.year}</span>
           </div>
         </div>
 
-        {/* Editorial Case Study Hero */}
-        <section className="max-w-7xl mx-auto px-6 sm:px-12 md:px-16 py-12 sm:py-20 space-y-8">
+        {/* Case Study Hero */}
+        <section className="w-full max-w-[1600px] mx-auto px-5 sm:px-8 md:px-12 py-12 sm:py-16 space-y-8">
           <div className="space-y-4">
-            <span className="font-mono text-xs sm:text-sm font-bold bg-[var(--ink-primary)] text-[var(--bg-canvas)] px-3 py-1 inline-block uppercase tracking-wider">
+            <span className="inline-block px-3 py-1 bg-[#541B0D] text-[#F3F2E9] font-space-mono text-[10px] uppercase tracking-[0.18em]">
               {project.status}
             </span>
-            <h1 className="font-display text-4xl sm:text-6xl md:text-8xl font-black uppercase tracking-tight text-[var(--ink-primary)] leading-[0.9]">
+            <h1 className="font-higher uppercase leading-[0.82] tracking-[-0.02em] text-[#B83B0C] text-[clamp(4rem,11vw,10rem)]">
               {project.title}
             </h1>
-            <p className="font-serif italic text-2xl sm:text-4xl text-[var(--ink-secondary)] max-w-4xl">
+            <p className="font-sans text-lg sm:text-2xl text-[#541B0D]/85 max-w-3xl leading-[1.4]">
               {project.subtitle}
             </p>
           </div>
 
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6 border-t border-[var(--border-hairline)] font-mono text-xs">
-            <div>
-              <div className="text-[var(--ink-muted)] uppercase mb-1">ARCHITECTURAL ROLE</div>
-              <div className="font-bold text-[var(--ink-primary)] text-sm">{project.role}</div>
+          {/* Metadata Strip */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6 border-t border-[#541B0D]/20">
+            <div className="space-y-1">
+              <span className="font-space-mono text-[10px] uppercase tracking-[0.18em] text-[#541B0D]/55 block">
+                Role
+              </span>
+              <span className="font-sans text-sm font-semibold text-[#541B0D]">
+                {project.role}
+              </span>
             </div>
-            <div>
-              <div className="text-[var(--ink-muted)] uppercase mb-1">RELEASE YEAR</div>
-              <div className="font-bold text-[var(--ink-primary)] text-sm">{project.year}</div>
+
+            <div className="space-y-1">
+              <span className="font-space-mono text-[10px] uppercase tracking-[0.18em] text-[#541B0D]/55 block">
+                Category
+              </span>
+              <span className="font-sans text-sm font-semibold text-[#541B0D]">
+                {project.category}
+              </span>
             </div>
-            <div>
-              <div className="text-[var(--ink-muted)] uppercase mb-1">AUDIENCE & REACH</div>
-              <div className="font-bold text-[var(--ink-primary)] text-sm">Production Platform</div>
+
+            <div className="space-y-1">
+              <span className="font-space-mono text-[10px] uppercase tracking-[0.18em] text-[#541B0D]/55 block">
+                Year
+              </span>
+              <span className="font-sans text-sm font-semibold text-[#541B0D]">
+                {project.year}
+              </span>
             </div>
-            <div>
-              <div className="text-[var(--ink-muted)] uppercase mb-1">EXTERNAL LINKS</div>
-              <div className="flex flex-col gap-1">
+
+            <div className="space-y-1">
+              <span className="font-space-mono text-[10px] uppercase tracking-[0.18em] text-[#541B0D]/55 block">
+                Links
+              </span>
+              <div className="flex flex-wrap gap-3">
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="font-bold text-[var(--ink-primary)] hover:text-[#D4FF33] flex items-center gap-1 transition-colors"
+                    className="inline-flex items-center gap-1 font-space-mono text-xs font-bold text-[#B83B0C] hover:text-[#541B0D] transition-colors"
                   >
                     <Globe className="w-3.5 h-3.5" />
-                    <span>Live Platform</span>
+                    <span>Live</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </a>
                 )}
@@ -129,12 +143,9 @@ export default async function ProjectCaseStudyPage({
                     href={project.githubUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="font-bold text-[var(--ink-primary)] hover:text-[#D4FF33] flex items-center gap-1 transition-colors"
+                    className="inline-flex items-center gap-1 font-space-mono text-xs font-bold text-[#541B0C] hover:text-[#B83B0C] transition-colors"
                   >
-                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                    </svg>
-                    <span>Source Repository</span>
+                    <span>Source</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </a>
                 )}
@@ -143,208 +154,183 @@ export default async function ProjectCaseStudyPage({
           </div>
         </section>
 
-        {/* Hero Image Viewport with Tilt and ImageReveal */}
-        <section className="max-w-7xl mx-auto px-6 sm:px-12 md:px-16">
-          <TiltCard maxTilt={4} className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden">
-            <div className="relative aspect-[16/9] w-full">
-              <ImageReveal
-                src={project.coverImage}
-                alt={project.title}
-                fill
-                priority
-                direction="bottom"
-                imageClassName="object-cover object-top"
-                sizes="(max-width: 1200px) 100vw, 1200px"
-              />
-            </div>
-          </TiltCard>
+        {/* Primary Showcase Frame */}
+        <section className="w-full max-w-[1600px] mx-auto px-5 sm:px-8 md:px-12">
+          <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#541B0D]/25 bg-[#EAE8DC]">
+            <Image
+              src={project.coverImage}
+              alt={project.title}
+              fill
+              priority
+              sizes="(max-width: 1200px) 100vw, 1440px"
+              className="object-cover object-top"
+            />
+          </div>
         </section>
 
-        {/* Deep Dive Content Narrative */}
-        <section className="max-w-7xl mx-auto px-6 sm:px-12 md:px-16 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-16">
-          {/* Main Content Columns */}
-          <div className="lg:col-span-8 space-y-16">
-            {/* 01. Overview */}
-            <div className="space-y-4">
-              <h2 className="font-mono text-xs font-bold tracking-widest text-[var(--ink-muted)] uppercase border-b border-[var(--border-hairline)] pb-2">
-                [ 01 // OVERVIEW & PURPOSE ]
+        {/* Narrative & Engineering Breakdown */}
+        <section className="w-full max-w-[1600px] mx-auto px-5 sm:px-8 md:px-12 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div className="lg:col-span-8 space-y-14">
+            <div className="space-y-3">
+              <h2 className="font-space-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#B83B0C] border-b border-[#541B0D]/20 pb-2.5">
+                01 — Overview
               </h2>
-              <p className="font-sans text-lg sm:text-xl text-[var(--ink-primary)] leading-relaxed">
+              <p className="font-sans text-base sm:text-lg leading-[1.7] text-[#541B0D]/90">
                 {project.overview}
               </p>
             </div>
 
-            {/* 02. Challenge */}
-            <div className="space-y-4">
-              <h2 className="font-mono text-xs font-bold tracking-widest text-[var(--ink-muted)] uppercase border-b border-[var(--border-hairline)] pb-2">
-                [ 02 // PROBLEM & ARCHITECTURAL CHALLENGE ]
+            <div className="space-y-3">
+              <h2 className="font-space-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#B83B0C] border-b border-[#541B0D]/20 pb-2.5">
+                02 — Architectural Challenge
               </h2>
-              <p className="font-sans text-base sm:text-lg text-[var(--ink-secondary)] leading-relaxed">
+              <p className="font-sans text-base sm:text-lg leading-[1.7] text-[#541B0D]/85">
                 {project.challenge}
               </p>
             </div>
 
-            {/* 03. Solution */}
-            <div className="space-y-4">
-              <h2 className="font-mono text-xs font-bold tracking-widest text-[var(--ink-muted)] uppercase border-b border-[var(--border-hairline)] pb-2">
-                [ 03 // SOLUTION & IMPLEMENTATION ]
+            <div className="space-y-3">
+              <h2 className="font-space-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#B83B0C] border-b border-[#541B0D]/20 pb-2.5">
+                03 — Solution &amp; Implementation
               </h2>
-              <p className="font-sans text-base sm:text-lg text-[var(--ink-secondary)] leading-relaxed">
+              <p className="font-sans text-base sm:text-lg leading-[1.7] text-[#541B0D]/85">
                 {project.solution}
               </p>
             </div>
 
-            {/* 04. Key Engineering Decisions */}
-            <div className="space-y-6">
-              <h2 className="font-mono text-xs font-bold tracking-widest text-[var(--ink-muted)] uppercase border-b border-[var(--border-hairline)] pb-2">
-                [ 04 // KEY TECHNICAL & DESIGN DECISIONS ]
-              </h2>
-              <div className="grid grid-cols-1 gap-6">
-                {project.keyDecisions.map((dec, i) => (
-                  <div
-                    key={i}
-                    className="p-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2"
-                  >
-                    <div className="flex items-center gap-2 font-display text-lg font-bold uppercase text-[var(--ink-primary)]">
-                      <CheckCircle2 className="w-4 h-4 text-[#D4FF33]" />
-                      <span>{dec.title}</span>
-                    </div>
-                    <p className="text-sm font-sans text-[var(--ink-secondary)] leading-relaxed pl-6">
-                      {dec.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Secondary Screen Gallery with Tilt and ImageReveal */}
-            {project.galleryImages.length > 0 && (
-              <div className="space-y-6 pt-6">
-                <h2 className="font-mono text-xs font-bold tracking-widest text-[var(--ink-muted)] uppercase border-b border-[var(--border-hairline)] pb-2">
-                  [ 05 // SYSTEM INTERACTION SCREENS ]
+            {project.keyDecisions.length > 0 && (
+              <div className="space-y-5">
+                <h2 className="font-space-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#B83B0C] border-b border-[#541B0D]/20 pb-2.5">
+                  04 — Key Engineering Decisions
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {project.galleryImages.map((img, i) => (
-                    <TiltCard
-                      key={i}
-                      maxTilt={5}
-                      className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden shadow-md"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {project.keyDecisions.map((decision, idx) => (
+                    <div
+                      key={decision.title}
+                      className="p-6 border border-[#541B0D]/20 bg-[#EAE8DC] space-y-2"
                     >
-                      <div className="relative aspect-[16/10] w-full">
-                        <ImageReveal
-                          src={img}
-                          alt={`${project.title} screen ${i + 1}`}
-                          fill
-                          direction={i % 2 === 0 ? "left" : "right"}
-                          imageClassName="object-cover"
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                        />
-                      </div>
-                    </TiltCard>
+                      <span className="font-space-mono text-[10px] font-bold text-[#B83B0C]">
+                        0{idx + 1}
+                      </span>
+                      <h3 className="font-sans text-base font-semibold text-[#541B0D]">
+                        {decision.title}
+                      </h3>
+                      <p className="font-sans text-sm leading-relaxed text-[#541B0D]/80">
+                        {decision.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Additional Gallery Frames */}
+            {project.galleryImages.length > 1 && (
+              <div className="space-y-5">
+                <h2 className="font-space-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#B83B0C] border-b border-[#541B0D]/20 pb-2.5">
+                  05 — Interface Frames
+                </h2>
+                <div className="grid grid-cols-1 gap-6">
+                  {project.galleryImages.map((img, i) => (
+                    <div
+                      key={img}
+                      className="relative aspect-[16/10] w-full overflow-hidden border border-[#541B0D]/20 bg-[#EAE8DC]"
+                    >
+                      <Image
+                        src={img}
+                        alt={`${project.title} frame ${i + 1}`}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 66vw"
+                        className="object-cover object-top"
+                      />
+                    </div>
                   ))}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Sidebar Column: Tech Specs & Metrics */}
-          <div className="lg:col-span-4 space-y-10">
-            {/* Tech Stack Box */}
-            <div className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] p-6 sm:p-8 space-y-4">
-              <div className="font-mono text-xs text-[var(--ink-muted)] uppercase tracking-widest">
-                TECHNOLOGY & TOOLCHAIN
+          {/* Right Sidebar: Stack & Highlights */}
+          <aside className="lg:col-span-4 space-y-8">
+            <div className="border border-[#541B0D]/22 bg-[#EAE8DC] p-6 space-y-6">
+              <div className="space-y-3">
+                <h3 className="font-space-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#541B0D]/65">
+                  Technical Stack
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {project.techStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-3 py-1.5 border border-[#541B0D]/22 bg-[#F3F2E9] font-space-mono text-[11px] text-[#541B0D]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2 pt-2">
-                {project.techStack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="font-mono text-xs px-2.5 py-1 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
 
-            {/* Verifiable Highlights Box */}
-            <div className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-4">
-              <div className="font-mono text-xs text-[var(--ink-muted)] uppercase tracking-widest">
-                VERIFIABLE PLATFORM HIGHLIGHTS
-              </div>
-              <ul className="space-y-3 font-mono text-xs text-[var(--ink-primary)]">
-                {project.verifiableMetrics.map((met, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 bg-[#D4FF33] mt-1.5 shrink-0" />
-                    <span>{met}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+              {project.verifiableMetrics.length > 0 && (
+                <div className="space-y-3 border-t border-[#541B0D]/15 pt-5">
+                  <h3 className="font-space-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#541B0D]/65">
+                    Key Highlights
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {project.verifiableMetrics.map((metric) => (
+                      <li
+                        key={metric}
+                        className="flex items-start gap-2.5 font-sans text-sm text-[#541B0D]/85"
+                      >
+                        <span className="w-1.5 h-1.5 bg-[#B83B0C] mt-2 shrink-0" />
+                        <span>{metric}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-            {/* Live CTA Button with Magnetic Interaction */}
-            {project.liveUrl && (
-              <MagneticButton className="w-full" strength={0.3} maxOffset={8}>
+              {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="w-full py-4 px-6 bg-[var(--ink-primary)] text-[var(--bg-canvas)] border border-transparent font-mono text-xs font-bold uppercase tracking-widest text-center flex items-center justify-center gap-2 hover:bg-[#D4FF33] hover:text-[#0B0A0E] hover:border-[#D4FF33] transition-all duration-200"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-none bg-[#541B0D] text-[#F3F2E9] hover:bg-[#B83B0C] font-space-mono text-[11px] font-bold uppercase tracking-[0.18em] transition-colors"
                 >
-                  <span className="relative z-10 flex items-center gap-2">
-                    <span>OPEN LIVE PLATFORM</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
+                  <span>Visit Live Platform</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </a>
-              </MagneticButton>
-            )}
-          </div>
+              )}
+            </div>
+          </aside>
         </section>
 
-        {/* Marquee Break */}
-        <TypographicMarquee
-          theme="plum"
-          items={[
-            "NEXT.JS APP ROUTER",
-            "TYPESCRIPT",
-            "GSAP SCROLLTRIGGER",
-            "ACCESSIBILITY COMPLIANT",
-            "60 FPS ZERO-JANK",
-            "KHALED AMR // 2026",
-          ]}
-        />
+        {/* Prev / Next Case Study Navigation */}
+        <section className="w-full border-t border-[#541B0D]/20 bg-[#EAE8DC]">
+          <div className="w-full max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#541B0D]/20">
+            <Link
+              href={`/work/${prevProject.slug}`}
+              className="group p-8 sm:p-12 flex flex-col gap-2 hover:bg-[#541B0D] hover:text-[#F3F2E9] transition-colors"
+            >
+              <span className="inline-flex items-center gap-2 font-space-mono text-[10px] uppercase tracking-[0.2em] text-[#B83B0C] group-hover:text-[#F3F2E9]/70">
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Previous Project</span>
+              </span>
+              <span className="font-higher text-4xl sm:text-6xl uppercase leading-[0.86]">
+                {prevProject.title}
+              </span>
+            </Link>
 
-        {/* Project Navigation Between Case Studies */}
-        <section className="max-w-7xl mx-auto px-6 sm:px-12 md:px-16 py-12 border-t border-[var(--border-hairline)]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-            <MagneticButton className="w-full" strength={0.2} maxOffset={6}>
-              <Link
-                href={`/work/${prevProject.slug}`}
-                className="p-6 border border-[var(--border-hairline)] hover:border-[var(--ink-primary)] bg-[var(--bg-surface)] transition-all group block"
-              >
-                <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-muted)] uppercase mb-2">
-                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-                  <span>PREVIOUS CASE STUDY</span>
-                </div>
-                <div className="font-display text-xl sm:text-2xl font-bold uppercase text-[var(--ink-primary)]">
-                  {prevProject.title}
-                </div>
-              </Link>
-            </MagneticButton>
-
-            <MagneticButton className="w-full" strength={0.2} maxOffset={6}>
-              <Link
-                href={`/work/${nextProject.slug}`}
-                className="p-6 border border-[var(--border-hairline)] hover:border-[var(--ink-primary)] bg-[var(--bg-surface)] transition-all group text-right block"
-              >
-                <div className="flex items-center justify-end gap-2 font-mono text-xs text-[var(--ink-muted)] uppercase mb-2">
-                  <span>NEXT CASE STUDY</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-                <div className="font-display text-xl sm:text-2xl font-bold uppercase text-[var(--ink-primary)]">
-                  {nextProject.title}
-                </div>
-              </Link>
-            </MagneticButton>
+            <Link
+              href={`/work/${nextProject.slug}`}
+              className="group p-8 sm:p-12 flex flex-col items-end text-right gap-2 hover:bg-[#541B0D] hover:text-[#F3F2E9] transition-colors"
+            >
+              <span className="inline-flex items-center gap-2 font-space-mono text-[10px] uppercase tracking-[0.2em] text-[#B83B0C] group-hover:text-[#F3F2E9]/70">
+                <span>Next Project</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+              <span className="font-higher text-4xl sm:text-6xl uppercase leading-[0.86]">
+                {nextProject.title}
+              </span>
+            </Link>
           </div>
         </section>
       </main>

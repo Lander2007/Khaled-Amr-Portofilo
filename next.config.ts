@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   distDir: "dist",
   images: {
     unoptimized: true,
+    qualities: [75, 90],
   },
   typescript: {
     ignoreBuildErrors: true,

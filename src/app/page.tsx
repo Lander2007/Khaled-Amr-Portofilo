@@ -1,30 +1,36 @@
 import Navbar from "@/components/layout/Navbar";
-import HeroCenterRevealTransition from "@/components/motion/HeroCenterRevealTransition";
-import Scene03SelectedWork from "@/components/scenes/Scene03SelectedWork";
-import Scene04BehindTheInterface from "@/components/scenes/Scene04BehindTheInterface";
+import IntroLoader from "@/components/motion/IntroLoader";
+import HeroProjectsTransition from "@/components/motion/HeroProjectsTransition";
+import SceneBehindTheWork from "@/components/scenes/SceneBehindTheWork";
+import SceneCapabilities from "@/components/scenes/SceneCapabilities";
 import Scene05Contact from "@/components/scenes/Scene05Contact";
-import CinematicIntro from "@/components/motion/CinematicIntro";
+import CurtainFooter from "@/components/layout/CurtainFooter";
 
 export default function HomePage() {
   return (
-    <main className="relative w-full min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      {/* Cinematic Autonomous Intro: The Digital Awakening */}
-      <CinematicIntro />
+    <>
+      <main className="relative z-10 w-full min-h-screen bg-[#F3F2E9] text-[#541B0D]">
+        {/* One-time session intro loader (skipped on repeat visit, deep links & reduced motion) */}
+        <IntroLoader />
 
-      {/* Navigation */}
-      <Navbar />
+        {/* Persistent Minimal Menu Trigger & Slide-Over Index */}
+        <Navbar />
 
-      {/* Scene 01 Hero & Scene 02 Transform: Cinematic Scroll-Driven Center Reveal */}
-      <HeroCenterRevealTransition />
+        {/* Hero (untouched) → Projects Zoom → Chapter 1: Archive */}
+        <HeroProjectsTransition />
 
-      {/* Scene 03: Selected Work (CodeSystem Flagship + Portfolio Repertoire) */}
-      <Scene03SelectedWork />
+        {/* Chapter 2: Behind the Work (Shape Wipe + Word-Fill Statement + Stacked Panels) */}
+        <SceneBehindTheWork />
 
-      {/* Scene 04: Behind the Interface (Authentic Engineering Breakdown) */}
-      <Scene04BehindTheInterface />
+        {/* Chapter 3: Capabilities (Pinned Horizontal Journey + Live Demos) */}
+        <SceneCapabilities />
 
-      {/* Scene 05: Contact & Resolution */}
-      <Scene05Contact />
-    </main>
+        {/* Chapter 4: Contact (Form & Channels — unchanged) */}
+        <Scene05Contact />
+      </main>
+
+      {/* Fixed Curtain Footer revealed as the contact section lifts */}
+      <CurtainFooter />
+    </>
   );
 }

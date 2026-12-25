@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
+import SmoothScrollProvider from "@/components/motion/SmoothScrollProvider";
 import PageTransitionProvider from "@/components/motion/PageTransitionProvider";
 import DeveloperTerminal from "@/components/ui/DeveloperTerminal";
 
@@ -58,29 +59,40 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link
+          rel="preload"
+          href="/fonts/Higher.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/LuckiestGuy.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="anonymous"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@500;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Luckiest+Guy&family=Manrope:wght@500;600;700;800&family=Montserrat:wght@500;600;700;800&family=Six+Caps&family=Space+Mono:wght@400;700&family=Syne:wght@500;700;800&display=swap"
           rel="stylesheet"
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const theme = localStorage.getItem('portfolio-polarity-theme') || 'milk';
-                document.documentElement.setAttribute('data-theme', theme);
-              } catch (_) {}
-            `,
+            __html: `try{var nav=performance.getEntriesByType('navigation')[0];var isReload=nav&&nav.type==='reload';if((!isReload&&sessionStorage.getItem('ka-intro-v4')==='1')||location.hash||location.pathname!=='/'){document.documentElement.setAttribute('data-intro-skip','true');}}catch(e){}`,
           }}
         />
       </head>
-      <body className="min-h-screen bg-[var(--surface-primary)] text-[var(--ink-primary)] antialiased selection:bg-[var(--ink-primary)] selection:text-[var(--surface-primary)]">
+      <body className="min-h-screen bg-[#F3F2E9] text-[#541B0D] antialiased selection:bg-[#B83B0C] selection:text-[#F3F2E9]">
         <ThemeProvider>
-          <PageTransitionProvider>
-            {children}
-            <DeveloperTerminal />
-          </PageTransitionProvider>
+          <SmoothScrollProvider>
+            <PageTransitionProvider>
+              {children}
+              <DeveloperTerminal />
+            </PageTransitionProvider>
+          </SmoothScrollProvider>
         </ThemeProvider>
       </body>
     </html>
