@@ -539,8 +539,8 @@ export default function SceneBehindTheWork() {
             Behind the work
           </h2>
           <p
-            style={{ fontSize: "clamp(22px, 4.2vw, 68px)" }}
-            className="font-manrope font-semibold tracking-[-0.025em] leading-[1.14] text-[#B83B0C] max-w-[22ch]"
+            style={{ fontSize: "clamp(28px, min(6vw, 8.5svh), 96px)" }}
+            className="font-inter-tight font-semibold tracking-[-0.025em] leading-[1.08] text-[#B83B0C] max-w-[22ch]"
           >
             {STATEMENT}
           </p>
@@ -715,15 +715,15 @@ export default function SceneBehindTheWork() {
               </h2>
             </div>
 
-            {/* Statement: Centered Manrope 600 + elastic per-letter bounce to maroon */}
+            {/* Statement: Inter Tight 600 sized from both vw & svh so it never clips inside 100svh */}
             <div
               ref={statementWrapRef}
-              className="my-auto flex items-center justify-center text-center"
+              className="my-auto pb-[6svh] flex items-center justify-center text-center"
             >
               <p
                 aria-label={STATEMENT}
-                style={{ fontSize: "clamp(22px, 4.2vw, 68px)" }}
-                className="font-manrope font-semibold tracking-[-0.03em] leading-[1.12] max-w-[22ch] px-2 text-center will-change-transform"
+                style={{ fontSize: "clamp(28px, min(6vw, 8.5svh), 96px)" }}
+                className="font-inter-tight font-semibold tracking-[-0.025em] leading-[1.08] max-w-[22ch] px-3 sm:px-6 text-center will-change-transform"
               >
                 {WORD_META.map((wm, wIdx) => (
                   <span

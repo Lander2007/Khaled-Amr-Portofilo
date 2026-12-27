@@ -3,7 +3,7 @@
 import React, { useState, useId, useRef, useEffect, useCallback } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AlertCircle, Loader2, Check, ArrowRight } from "lucide-react";
+import { AlertCircle, Loader2, Check, ArrowRight, ChevronDown } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 interface FormValues {
@@ -32,7 +32,7 @@ const SCOPE_OPTIONS: ScopeOption[] = [
   { label: "a mobile app", value: "Frontend Architecture" },
   { label: "a UI design", value: "Design System / UI Engineering" },
   { label: "an interactive site", value: "Interactive Portfolio / Motion" },
-  { label: "an RTL store", value: "E-Commerce & Arabic RTL" },
+  { label: "a store", value: "E-Commerce & Arabic RTL" },
 ];
 
 // Small hero geometric shapes popped at the end of each completed blank
@@ -173,6 +173,24 @@ export default function ContactForm() {
             stagger: 0.08,
             ease: "power3.out",
             clearProps: "transform",
+            onComplete: () => {
+              // One gentle nudge on the service blank when the form first appears
+              if (scopeBtnRef.current) {
+                gsap.fromTo(
+                  scopeBtnRef.current,
+                  { scale: 1, y: 0 },
+                  {
+                    scale: 1.05,
+                    y: -3,
+                    duration: 0.22,
+                    yoyo: true,
+                    repeat: 1,
+                    ease: "power2.out",
+                    clearProps: "transform",
+                  }
+                );
+              }
+            },
           });
         },
       });
@@ -593,49 +611,62 @@ export default function ContactForm() {
               <span id={`${projectTypeId}-label`} className="sr-only">
                 Project scope
               </span>
-              <span className="relative inline-block overflow-hidden align-baseline">
-                <button
-                  ref={scopeBtnRef}
-                  id={projectTypeId}
-                  type="button"
-                  aria-labelledby={`${projectTypeId}-label`}
-                  aria-expanded={scopeOpen}
-                  aria-controls={radiogroupId}
-                  onClick={() => {
-                    setScopeOpen((o) => {
-                      const next = !o;
-                      setFocusedField(next ? "projectType" : null);
-                      return next;
-                    });
-                  }}
-                  onFocus={() => setFocusedField("projectType")}
-                  onBlur={() => {
-                    if (!scopeOpen) setFocusedField(null);
-                  }}
-                  onKeyDown={handleScopeTriggerKeyDown}
-                  className={`min-w-[4ch] text-left rounded-none px-[0.18em] py-[0.02em] border-0 focus:outline-none transition-colors duration-200 cursor-pointer ${
-                    focusedField === "projectType" || scopeOpen
-                      ? "bg-[#F3F2E9] text-[#541B0D]"
-                      : "bg-[#F3F2E9]/14 text-[#F3F2E9]"
-                  }`}
-                >
-                  <span
-                    key={scopeRollKey}
-                    className={`inline-block ${
-                      scopeRollKey > 0
-                        ? "animate-[wordRollIn_0.34s_cubic-bezier(0.22,1,0.36,1)_both]"
-                        : ""
+              <span className="relative inline-flex flex-col items-start align-baseline">
+                <span className="relative inline-block overflow-hidden align-baseline">
+                  <button
+                    ref={scopeBtnRef}
+                    id={projectTypeId}
+                    type="button"
+                    aria-labelledby={`${projectTypeId}-label`}
+                    aria-expanded={scopeOpen}
+                    aria-controls={radiogroupId}
+                    onClick={() => {
+                      setScopeOpen((o) => {
+                        const next = !o;
+                        setFocusedField(next ? "projectType" : null);
+                        return next;
+                      });
+                    }}
+                    onFocus={() => setFocusedField("projectType")}
+                    onBlur={() => {
+                      if (!scopeOpen) setFocusedField(null);
+                    }}
+                    onKeyDown={handleScopeTriggerKeyDown}
+                    className={`min-w-[4ch] inline-flex items-center gap-[0.18em] text-left rounded-none px-[0.2em] py-[0.02em] border-0 focus:outline-none transition-[background-color,color,box-shadow] duration-200 cursor-pointer ${
+                      focusedField === "projectType" || scopeOpen
+                        ? "bg-[#F3F2E9] text-[#541B0D]"
+                        : "bg-[#F3F2E9]/16 text-[#F3F2E9] hover:bg-[#F3F2E9]/28 hover:ring-1 hover:ring-[#F3F2E9]/50"
                     }`}
                   >
-                    {scopeLabel}
+                    <span
+                      key={scopeRollKey}
+                      className={`inline-block ${
+                        scopeRollKey > 0
+                          ? "animate-[wordRollIn_0.34s_cubic-bezier(0.22,1,0.36,1)_both]"
+                          : ""
+                      }`}
+                    >
+                      {scopeLabel}
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-[0.52em] h-[0.52em] shrink-0 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        scopeOpen ? "rotate-180" : "rotate-0"
+                      }`}
+                    />
+                  </button>
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute left-0 right-0 bottom-0 h-[3px] bg-[#F3F2E9] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isScopeComplete ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                </span>
+                {!scopePicked && (
+                  <span className="font-sans text-[12px] tracking-[0.03em] leading-none text-[#F3F2E9]/72 mt-1.5 select-none">
+                    tap to choose
                   </span>
-                </button>
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute left-0 right-0 bottom-0 h-[3px] bg-[#F3F2E9] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isScopeComplete ? "scale-x-100" : "scale-x-0"
-                  }`}
-                />
+                )}
               </span>
 
               {isScopeComplete && (

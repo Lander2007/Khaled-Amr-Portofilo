@@ -1,4 +1,5 @@
 import Navbar from "@/components/layout/Navbar";
+import SectionIndicator from "@/components/layout/SectionIndicator";
 import IntroLoader from "@/components/motion/IntroLoader";
 import HeroProjectsTransition from "@/components/motion/HeroProjectsTransition";
 import SceneBehindTheWork from "@/components/scenes/SceneBehindTheWork";
@@ -15,6 +16,9 @@ export default function HomePage() {
 
         {/* Persistent Minimal Menu Trigger & Slide-Over Index */}
         <Navbar />
+
+        {/* Fixed Right-Side Section Progress Indicator (Top Line on Mobile) */}
+        <SectionIndicator />
 
         {/* Hero (untouched) → Projects Zoom → Chapter 1: Archive */}
         <HeroProjectsTransition />

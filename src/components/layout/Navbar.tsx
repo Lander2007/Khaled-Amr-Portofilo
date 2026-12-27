@@ -3,9 +3,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
-import { ArrowUpRight } from "lucide-react";
 import BrandLogo from "@/components/ui/BrandLogo";
 import { useSmoothScroll } from "@/components/motion/SmoothScrollProvider";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -126,20 +125,13 @@ function SlicedRollText({
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { lenis, scrollTo } = useSmoothScroll();
+  const { lenis } = useSmoothScroll();
   const isReducedMotion = usePrefersReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [contactHovered, setContactHovered] = useState(false);
-  const [contactVisibleInView, setContactVisibleInView] = useState(false);
-  const [contactFocused, setContactFocused] = useState(false);
   const [projectFocused, setProjectFocused] = useState(false);
   const [menuKeyboardFocused, setMenuKeyboardFocused] = useState(false);
   const [mounted, setMounted] = useState(false);
-
-  const contactFloodRef = useRef<SVGPathElement>(null);
-  const contactFloodTlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setMounted(true));
@@ -147,7 +139,11 @@ export default function Navbar() {
   }, []);
 
   // Lock both native page scroll and Lenis while the menu overlay is open
+  // and broadcast menu state so the section indicator can fade out cleanly.
   useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("portfolio-menu-state", { detail: { open: drawerOpen } })
+    );
     if (!drawerOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -316,106 +312,8 @@ export default function Navbar() {
       .set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
   };
 
-  // Hide Contact button while the contact section or footer is visible on screen
-  useEffect(() => {
-    if (pathname !== "/") {
-      const raf = requestAnimationFrame(() => setContactVisibleInView(false));
-      return () => cancelAnimationFrame(raf);
-    }
-
-    const targets = [
-      document.getElementById("contact"),
-      document.getElementById("contact-form"),
-      document.querySelector("footer[aria-label='Footer']"),
-    ].filter((el): el is HTMLElement => el !== null);
-
-    if (targets.length === 0) return;
-
-    const visibleSet = new Set<Element>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) visibleSet.add(entry.target);
-          else visibleSet.delete(entry.target);
-        });
-        setContactVisibleInView(visibleSet.size > 0);
-      },
-      { threshold: 0.02 }
-    );
-
-    targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
-  }, [pathname, mounted]);
-
-  const handleContactEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== "mouse") return;
-    setContactHovered(true);
-    const flood = contactFloodRef.current;
-    if (!flood) return;
-
-    if (isReducedMotion) {
-      gsap.set(flood, { attr: { d: FLOOD_FULL } });
-      return;
-    }
-
-    contactFloodTlRef.current?.kill();
-    gsap.set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
-    contactFloodTlRef.current = gsap
-      .timeline()
-      .to(flood, { attr: { d: FLOOD_ENTER_CURVE }, duration: 0.22, ease: "power2.out" })
-      .to(flood, { attr: { d: FLOOD_FULL }, duration: 0.23, ease: "power2.inOut" });
-  };
-
-  const handleContactLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== "mouse") return;
-    setContactHovered(false);
-    const flood = contactFloodRef.current;
-    if (!flood) return;
-
-    if (isReducedMotion) {
-      gsap.set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
-      return;
-    }
-
-    contactFloodTlRef.current?.kill();
-    contactFloodTlRef.current = gsap
-      .timeline()
-      .to(flood, { attr: { d: FLOOD_EXIT_CURVE }, duration: 0.22, ease: "power2.out" })
-      .to(flood, { attr: { d: FLOOD_HIDDEN_TOP }, duration: 0.23, ease: "power2.in" })
-      .set(flood, { attr: { d: FLOOD_HIDDEN_BOTTOM } });
-  };
-
-  const handleContactClick = () => {
-    if (pathname !== "/") {
-      router.push("/#contact-form");
-      return;
-    }
-
-    const formEl = document.getElementById("contact-form");
-    if (!formEl) return;
-
-    scrollTo(formEl, {
-      offset: -32,
-      duration: isReducedMotion ? 0 : 1.25,
-      immediate: isReducedMotion,
-    });
-
-    // Focus name input once scroll settles so user can type immediately
-    setTimeout(
-      () => {
-        const nameInput = formEl.querySelector<HTMLInputElement>('input[name="name"]');
-        nameInput?.focus({ preventScroll: true });
-      },
-      isReducedMotion ? 50 : 900
-    );
-  };
-
   const shouldHideTrigger =
     projectFocused && !drawerOpen && !menuKeyboardFocused;
-  const shouldHideContact =
-    drawerOpen ||
-    contactVisibleInView ||
-    (projectFocused && !contactFocused);
   const linesLight = drawerOpen || hovered;
 
   const menuContent = (
@@ -481,71 +379,6 @@ export default function Navbar() {
             }}
           />
         </svg>
-      </button>
-
-      {/* Top-Right Contact Button (sibling of menu button, same metrics & curved rust-red flood) */}
-      <button
-        type="button"
-        onClick={handleContactClick}
-        onPointerEnter={handleContactEnter}
-        onPointerLeave={handleContactLeave}
-        onFocus={() => setContactFocused(true)}
-        onBlur={() => setContactFocused(false)}
-        tabIndex={shouldHideContact ? -1 : 0}
-        aria-hidden={shouldHideContact}
-        className={`fixed top-5 right-5 sm:top-7 sm:right-8 md:right-12 z-[var(--z-menu-button)] h-12 md:h-14 px-4 md:px-5 rounded-[14px] overflow-hidden inline-flex items-center justify-center gap-2 bg-[#F3F2E9] border-2 border-[#541B0D] cursor-pointer select-none transition-opacity duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B0C] focus-visible:ring-offset-2 ${
-          shouldHideContact
-            ? "opacity-0 pointer-events-none"
-            : "opacity-100 pointer-events-auto"
-        }`}
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 56 56"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none"
-        >
-          <path ref={contactFloodRef} d={FLOOD_HIDDEN_BOTTOM} fill="#B83B0C" />
-        </svg>
-
-        {/* Rolling "Contact" label */}
-        <span className="relative z-10 inline-block h-[1.25em] overflow-hidden font-sans text-[16px] font-semibold leading-[1.25]">
-          <span
-            className={`block transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              contactHovered && !isReducedMotion ? "-translate-y-full text-[#F3F2E9]" : "translate-y-0 text-[#541B0D]"
-            }`}
-          >
-            Contact
-          </span>
-          <span
-            aria-hidden="true"
-            className={`block transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] text-[#F3F2E9] ${
-              contactHovered && !isReducedMotion ? "-translate-y-full" : "translate-y-0"
-            }`}
-          >
-            Contact
-          </span>
-        </span>
-
-        {/* Diagonal exit & re-enter arrow */}
-        <span aria-hidden="true" className="relative z-10 inline-block w-4 h-4 overflow-hidden">
-          <ArrowUpRight
-            className={`absolute inset-0 w-4 h-4 transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              contactHovered && !isReducedMotion
-                ? "translate-x-full -translate-y-full text-[#F3F2E9]"
-                : contactHovered
-                  ? "text-[#F3F2E9]"
-                  : "translate-x-0 translate-y-0 text-[#541B0D]"
-            }`}
-          />
-          <ArrowUpRight
-            className={`absolute inset-0 w-4 h-4 text-[#F3F2E9] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              contactHovered && !isReducedMotion
-                ? "translate-x-0 translate-y-0"
-                : "-translate-x-full translate-y-full"
-            }`}
-          />
-        </span>
       </button>
 
       {/* Slide-Over Navigation Drawer (portaled directly into document.body at --z-menu-overlay) */}

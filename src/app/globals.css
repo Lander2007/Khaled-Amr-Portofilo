@@ -24,6 +24,7 @@
   --z-footer: 0;
   --z-page: 1;
   --z-pinned: 10;
+  --z-indicator: 90;
   --z-menu-overlay: 100;
   --z-menu-button: 110;
   --z-intro: 200;
@@ -580,7 +581,7 @@ html.vt-switching footer {
 }
 
 .font-inter-tight {
-  font-family: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-inter-tight), "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-manrope {

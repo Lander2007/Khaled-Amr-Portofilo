@@ -112,6 +112,11 @@ const STATIONS = [
   },
 ];
 
+// Total character count per station for the fast typewriter proxy (completes < 1.5s)
+const STATION_CHAR_TOTALS = STATIONS.map((s) =>
+  s.skills.reduce((sum, sk) => sum + sk.name.length + sk.detail.length, 0)
+);
+
 function StationShape({ kind }: { kind: (typeof STATIONS)[number]["shape"] }) {
   switch (kind) {
     case "circles":
@@ -146,6 +151,42 @@ function StationShape({ kind }: { kind: (typeof STATIONS)[number]["shape"] }) {
   }
 }
 
+function CheckpointBadge({
+  kind,
+  checkRef,
+}: {
+  kind: (typeof STATIONS)[number]["shape"];
+  checkRef: (el: SVGPathElement | null) => void;
+}) {
+  return (
+    <svg viewBox="0 0 44 44" className="w-9 h-9 sm:w-11 sm:h-11 overflow-visible" aria-hidden="true">
+      {kind === "circles" && <circle cx="22" cy="22" r="20" fill="#B83B0C" />}
+      {kind === "hexagon" && (
+        <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#B83B0C" />
+      )}
+      {kind === "triangles" && (
+        <polygon points="22,3 41,38 3,38" fill="#B83B0C" />
+      )}
+      {kind === "bars" && (
+        <rect x="4" y="4" width="36" height="36" fill="#B83B0C" />
+      )}
+      <path
+        ref={checkRef}
+        d={
+          kind === "triangles"
+            ? "M14 27 L20 33 L30 20"
+            : "M13 22.5 L19.5 29 L31.5 16"
+        }
+        fill="none"
+        stroke="#F3F2E9"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function SceneCapabilities() {
   const isReducedMotion = usePrefersReducedMotion();
 
@@ -155,9 +196,20 @@ export default function SceneCapabilities() {
   const drawPathRef = useRef<SVGPathElement>(null);
   const shapeRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const badgeRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const checkPathRefs = useRef<(SVGPathElement | null)[]>([]);
+
+  const typedOnceRef = useRef<boolean[]>(STATIONS.map(() => false));
+  const typingTweensRef = useRef<Array<gsap.core.Tween | null>>(STATIONS.map(() => null));
 
   const [svgSize, setSvgSize] = useState({ w: 1200, h: 2000 });
   const [pathD, setPathD] = useState("");
+  const [typedCounts, setTypedCounts] = useState<number[]>(() =>
+    isReducedMotion ? STATION_CHAR_TOTALS : STATIONS.map(() => 0)
+  );
+  const [checkpointed, setCheckpointed] = useState<boolean[]>(() =>
+    STATIONS.map(() => isReducedMotion)
+  );
 
   // Build smooth bold SVG path with 2 clean loops from real measured station positions
   const buildMeasuredPath = useCallback(() => {
@@ -177,7 +229,6 @@ export default function SceneCapabilities() {
       ? Math.max(0, titleAnchorRef.current.getBoundingClientRect().bottom - stageRect.top)
       : 0;
 
-    // Collect vertical centers of every measured station
     const ys = stationRefs.current.map((el, i) => {
       if (!el) return startY + ((h - startY) * (i + 0.5)) / 4;
       const r = el.getBoundingClientRect();
@@ -185,43 +236,30 @@ export default function SceneCapabilities() {
     });
 
     if (isDesktop) {
-      // Route through the OPEN opposite corridor beside each station so the line NEVER crosses a title or card!
       const p0x = cx;
-      const p1x = w * 0.78; // opposite Station 0 (left)
-      const p2x = w * 0.22; // opposite Station 1 (right)
-      const p3x = w * 0.78; // opposite Station 2 (left)
-      const p4x = w * 0.22; // opposite Station 3 (right)
+      const p1x = w * 0.78;
+      const p2x = w * 0.22;
+      const p3x = w * 0.78;
+      const p4x = w * 0.22;
 
-      const y0 = ys[0];
-      const y1 = ys[1];
-      const y2 = ys[2];
-      const y3 = ys[3];
-
-      // Two clean loops placed in the open space between stations 1->2 and 2->3
+      const [y0, y1, y2, y3] = ys;
       const loop1Y = (y0 + y1) * 0.5;
       const loop2Y = (y2 + y3) * 0.5;
 
       const d = [
         `M ${p0x.toFixed(1)} ${startY.toFixed(1)}`,
-        // Sweep right into open space beside Station 01
         `C ${p0x.toFixed(1)} ${(startY + 90).toFixed(1)}, ${p1x.toFixed(1)} ${(y0 - 110).toFixed(1)}, ${p1x.toFixed(1)} ${y0.toFixed(1)}`,
-        // Loop 1 (clean wide loop in open band between Station 01 & 02)
         `C ${p1x.toFixed(1)} ${(loop1Y - 60).toFixed(1)}, ${(cx + 120).toFixed(1)} ${(loop1Y - 95).toFixed(1)}, ${cx.toFixed(1)} ${(loop1Y - 10).toFixed(1)}`,
         `C ${(cx - 90).toFixed(1)} ${(loop1Y + 60).toFixed(1)}, ${(cx + 75).toFixed(1)} ${(loop1Y + 120).toFixed(1)}, ${(cx - 10).toFixed(1)} ${(loop1Y + 20).toFixed(1)}`,
         `C ${(cx - 110).toFixed(1)} ${(loop1Y - 65).toFixed(1)}, ${p2x.toFixed(1)} ${(y1 - 120).toFixed(1)}, ${p2x.toFixed(1)} ${y1.toFixed(1)}`,
-        // Smooth wide curve across to open space beside Station 03
         `C ${p2x.toFixed(1)} ${(y1 + 180).toFixed(1)}, ${p3x.toFixed(1)} ${(y2 - 190).toFixed(1)}, ${p3x.toFixed(1)} ${y2.toFixed(1)}`,
-        // Loop 2 (clean wide loop in open band between Station 03 & 04)
         `C ${p3x.toFixed(1)} ${(loop2Y - 55).toFixed(1)}, ${(cx + 110).toFixed(1)} ${(loop2Y - 90).toFixed(1)}, ${cx.toFixed(1)} ${loop2Y.toFixed(1)}`,
         `C ${(cx - 95).toFixed(1)} ${(loop2Y + 75).toFixed(1)}, ${(cx + 80).toFixed(1)} ${(loop2Y + 120).toFixed(1)}, ${(cx - 15).toFixed(1)} ${(loop2Y + 15).toFixed(1)}`,
         `C ${(cx - 120).toFixed(1)} ${(loop2Y - 60).toFixed(1)}, ${p4x.toFixed(1)} ${(y3 - 130).toFixed(1)}, ${p4x.toFixed(1)} ${y3.toFixed(1)}`,
-        // End EXACTLY at bottom center edge leading into Contact
         `C ${p4x.toFixed(1)} ${(h - 80).toFixed(1)}, ${cx.toFixed(1)} ${(h - 60).toFixed(1)}, ${cx.toFixed(1)} ${h.toFixed(1)}`,
       ].join(" ");
-
       setPathD(d);
     } else {
-      // Simpler gentle vertical path along the left margin edge on mobile
       const edgeL = Math.max(14, w * 0.06);
       const edgeR = Math.min(w - 14, w * 0.94);
       const d = [
@@ -252,11 +290,53 @@ export default function SceneCapabilities() {
     };
   }, [buildMeasuredPath]);
 
-  // Animate path draw mapped via getTotalLength() so tip tracks ~60% viewport height
+  // Animate path draw + card unfold + one-shot typewriter + reversible checkpoint stamp
   useEffect(() => {
     if (isReducedMotion || !pathD) return;
 
     gsap.registerPlugin(ScrollTrigger);
+
+    const completeTypingNow = (idx: number) => {
+      typingTweensRef.current[idx]?.kill();
+      typingTweensRef.current[idx] = null;
+      typedOnceRef.current[idx] = true;
+      setTypedCounts((prev) => {
+        if (prev[idx] === STATION_CHAR_TOTALS[idx]) return prev;
+        const next = [...prev];
+        next[idx] = STATION_CHAR_TOTALS[idx];
+        return next;
+      });
+    };
+
+    const startTypingOnce = (idx: number) => {
+      if (typedOnceRef.current[idx]) return;
+      typedOnceRef.current[idx] = true;
+
+      const total = STATION_CHAR_TOTALS[idx];
+      const proxy = { chars: 0 };
+      let lastInt = 0;
+
+      typingTweensRef.current[idx]?.kill();
+      typingTweensRef.current[idx] = gsap.to(proxy, {
+        chars: total,
+        duration: 1.25, // completes under 1.5s at its own pace
+        ease: "none",
+        onUpdate: () => {
+          const val = Math.round(proxy.chars);
+          if (val !== lastInt) {
+            lastInt = val;
+            setTypedCounts((prev) => {
+              const next = [...prev];
+              next[idx] = val;
+              return next;
+            });
+          }
+        },
+        onComplete: () => {
+          completeTypingNow(idx);
+        },
+      });
+    };
 
     const ctx = gsap.context(() => {
       const pathEl = drawPathRef.current;
@@ -281,7 +361,7 @@ export default function SceneCapabilities() {
         });
       }
 
-      // Spin each flat hero shape in when line reaches its station
+      // Spin station headline hero shape when line reaches station
       shapeRefs.current.forEach((sEl) => {
         if (!sEl) return;
         gsap.fromTo(
@@ -291,7 +371,7 @@ export default function SceneCapabilities() {
             scale: 1,
             rotation: 0,
             opacity: 1,
-            duration: 0.6,
+            duration: 0.55,
             ease: "back.out(1.7)",
             scrollTrigger: {
               trigger: sEl,
@@ -302,31 +382,124 @@ export default function SceneCapabilities() {
         );
       });
 
-      // Pop each skill card in at a slight tilt
+      // Each card unfolds from the path side (clip-path) -> types once -> stamps checkpoint
       cardRefs.current.forEach((cEl, idx) => {
         if (!cEl) return;
-        const targetTilt = STATIONS[idx]?.tilt ?? 0;
-        gsap.fromTo(
-          cEl,
-          { y: 26, opacity: 0, scale: 0.94, rotation: targetTilt * 2 },
-          {
-            y: 0,
+        const station = STATIONS[idx];
+        const isRight = station.side === "right";
+        const closedClip = isRight ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
+        const openClip = "inset(0 0% 0 0%)";
+
+        gsap.set(cEl, {
+          clipPath: closedClip,
+          opacity: 0,
+          rotation: station.tilt,
+        });
+
+        const badge = badgeRefs.current[idx];
+        const checkPath = checkPathRefs.current[idx];
+        const checkLen = checkPath ? checkPath.getTotalLength() : 0;
+
+        if (badge) {
+          gsap.set(badge, { scale: 0, opacity: 0, rotation: -16 });
+        }
+        if (checkPath && checkLen > 0) {
+          gsap.set(checkPath, {
+            strokeDasharray: checkLen,
+            strokeDashoffset: checkLen,
+          });
+        }
+
+        const revealCard = () => {
+          gsap.to(cEl, {
+            clipPath: openClip,
             opacity: 1,
-            scale: 1,
-            rotation: targetTilt,
-            duration: 0.6,
+            duration: 0.5,
             ease: "power3.out",
-            scrollTrigger: {
-              trigger: cEl,
-              start: "top 72%",
-              toggleActions: "play none none reverse",
-            },
+          });
+          startTypingOnce(idx);
+        };
+
+        const stampCheckpoint = () => {
+          setCheckpointed((prev) => {
+            if (prev[idx]) return prev;
+            const next = [...prev];
+            next[idx] = true;
+            return next;
+          });
+
+          if (badge) {
+            gsap.killTweensOf(badge);
+            const tl = gsap.timeline();
+            tl.fromTo(
+              badge,
+              { scale: 1.65, opacity: 0, rotation: -22 },
+              { scale: 0.92, opacity: 1, rotation: 6, duration: 0.16, ease: "power3.in" }
+            )
+              .to(badge, { rotation: -4, scale: 1.04, duration: 0.08, ease: "power1.out" })
+              .to(badge, { rotation: 0, scale: 1, duration: 0.14, ease: "power2.out" });
           }
-        );
+
+          if (checkPath && checkLen > 0) {
+            gsap.killTweensOf(checkPath);
+            gsap.to(checkPath, {
+              strokeDashoffset: 0,
+              duration: 0.34,
+              delay: 0.12,
+              ease: "power2.out",
+            });
+          }
+        };
+
+        const clearCheckpoint = () => {
+          setCheckpointed((prev) => {
+            if (!prev[idx]) return prev;
+            const next = [...prev];
+            next[idx] = false;
+            return next;
+          });
+
+          if (badge) {
+            gsap.killTweensOf(badge);
+            gsap.to(badge, { scale: 0, opacity: 0, rotation: -16, duration: 0.22, ease: "power2.in" });
+          }
+          if (checkPath && checkLen > 0) {
+            gsap.killTweensOf(checkPath);
+            gsap.set(checkPath, { strokeDashoffset: checkLen });
+          }
+        };
+
+        ScrollTrigger.create({
+          trigger: cEl,
+          start: "top 64%",
+          end: "bottom 20%",
+          onEnter: () => {
+            revealCard();
+            stampCheckpoint();
+          },
+          onLeave: () => {
+            // If user scrolled past fast, complete card & typing immediately
+            gsap.set(cEl, { clipPath: openClip, opacity: 1 });
+            completeTypingNow(idx);
+          },
+          onEnterBack: () => {
+            gsap.set(cEl, { clipPath: openClip, opacity: 1 });
+            stampCheckpoint();
+          },
+          onLeaveBack: () => {
+            // Scrolling back above removes the checkpoint (text stays typed once)
+            clearCheckpoint();
+          },
+        });
       });
     }, stageRef);
 
-    return () => ctx.revert();
+    const typingTweens = typingTweensRef.current;
+
+    return () => {
+      typingTweens.forEach((tw) => tw?.kill());
+      ctx.revert();
+    };
   }, [isReducedMotion, pathD]);
 
   return (
@@ -335,7 +508,6 @@ export default function SceneCapabilities() {
       aria-label="Capabilities"
       className="relative w-full bg-[#F3F2E9] text-[#541B0D] overflow-x-clip"
     >
-      {/* Vertical Scroll-Drawn Measured Path Stage (starts at title, ends at bottom edge) */}
       <div
         ref={stageRef}
         className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-10 md:px-14 pt-20 sm:pt-28 pb-16 sm:pb-20"
@@ -367,7 +539,7 @@ export default function SceneCapabilities() {
           </svg>
         )}
 
-        {/* Intro Title Anchor (path starts right underneath) */}
+        {/* Intro Title Anchor */}
         <div
           ref={titleAnchorRef}
           className="relative z-10 text-center pb-14 sm:pb-20"
@@ -380,10 +552,18 @@ export default function SceneCapabilities() {
           </h2>
         </div>
 
-        {/* Four Alternating Discipline Stations (no trailing empty scroll after last station) */}
+        {/* Four Alternating Discipline Stations */}
         <div className="relative z-10 flex flex-col gap-20 sm:gap-28 md:gap-36">
           {STATIONS.map((station, idx) => {
             const isRight = station.side === "right";
+            const isStamped = checkpointed[idx];
+            const charsAvailable = isReducedMotion
+              ? STATION_CHAR_TOTALS[idx]
+              : typedCounts[idx];
+            const isTypingDone = charsAvailable >= STATION_CHAR_TOTALS[idx];
+
+            let remaining = charsAvailable;
+
             return (
               <div
                 key={station.num}
@@ -394,7 +574,7 @@ export default function SceneCapabilities() {
                   isRight ? "items-end" : "items-start"
                 }`}
               >
-                <div className="w-[78%] md:w-full max-w-[500px] space-y-4 md:space-y-5">
+                <div className="relative w-[74%] md:w-full max-w-[500px] space-y-4 md:space-y-5">
                   <div className="space-y-2">
                     <span className="font-sans text-[14px] font-semibold tracking-[0.12em] text-[#B83B0C]">
                       {station.num} / 04
@@ -413,7 +593,30 @@ export default function SceneCapabilities() {
                     </h3>
                   </div>
 
-                  {/* Tilted Discipline Skills Card */}
+                  {/* Checkpoint Stamp (flat hero shape + drawn check mark on path side) */}
+                  <span
+                    ref={(el) => {
+                      badgeRefs.current[idx] = el;
+                    }}
+                    aria-hidden="true"
+                    style={
+                      isReducedMotion
+                        ? { transform: "scale(1)", opacity: 1 }
+                        : undefined
+                    }
+                    className={`pointer-events-none absolute z-20 -bottom-4 ${
+                      isRight ? "-left-5 sm:-left-6" : "-right-5 sm:-right-6"
+                    }`}
+                  >
+                    <CheckpointBadge
+                      kind={station.shape}
+                      checkRef={(el) => {
+                        checkPathRefs.current[idx] = el;
+                      }}
+                    />
+                  </span>
+
+                  {/* Tilted Discipline Skills Card (size reserved upfront via invisible placeholder) */}
                   <div
                     ref={(el) => {
                       cardRefs.current[idx] = el;
@@ -423,22 +626,71 @@ export default function SceneCapabilities() {
                         ? { transform: `rotate(${station.tilt}deg)` }
                         : undefined
                     }
-                    className="w-full bg-[#EAE8DC] border border-[#541B0D]/20 p-4 sm:p-6 md:p-7 will-change-transform"
+                    className={`w-full bg-[#EAE8DC] border-2 p-4 sm:p-6 md:p-7 transition-colors duration-300 ${
+                      isStamped
+                        ? "border-[#B83B0C]"
+                        : "border-[#541B0D]/20"
+                    }`}
                   >
                     <ul className="divide-y divide-[#541B0D]/14">
-                      {station.skills.map((skill) => (
-                        <li
-                          key={skill.name}
-                          className="py-2.5 md:py-3 first:pt-0 last:pb-0 space-y-0.5"
-                        >
-                          <p className="font-sans text-[15px] md:text-[17px] font-semibold text-[#541B0D]">
-                            {skill.name}
-                          </p>
-                          <p className="font-sans text-[14px] md:text-[15px] text-[#541B0D]/76">
-                            {skill.detail}
-                          </p>
-                        </li>
-                      ))}
+                      {station.skills.map((skill) => {
+                        const nameLen = skill.name.length;
+                        const detailLen = skill.detail.length;
+
+                        const shownNameCount = Math.max(0, Math.min(nameLen, remaining));
+                        remaining -= nameLen;
+
+                        const shownDetailCount = Math.max(0, Math.min(detailLen, remaining));
+                        remaining -= detailLen;
+
+                        const showNameCursor =
+                          !isTypingDone &&
+                          shownNameCount > 0 &&
+                          shownNameCount < nameLen;
+                        const showDetailCursor =
+                          !isTypingDone &&
+                          shownNameCount === nameLen &&
+                          shownDetailCount > 0 &&
+                          shownDetailCount < detailLen;
+
+                        return (
+                          <li
+                            key={skill.name}
+                            className="py-2.5 md:py-3 first:pt-0 last:pb-0 space-y-0.5"
+                          >
+                            {/* Full text always available to screen readers */}
+                            <span className="sr-only">
+                              {skill.name}: {skill.detail}
+                            </span>
+
+                            {/* Title with reserved final height & typed overlay */}
+                            <div aria-hidden="true" className="relative">
+                              <p className="invisible font-sans text-[15px] md:text-[17px] font-semibold">
+                                {skill.name}
+                              </p>
+                              <p className="absolute inset-0 font-sans text-[15px] md:text-[17px] font-semibold text-[#541B0D]">
+                                {skill.name.slice(0, shownNameCount)}
+                                {showNameCursor && (
+                                  <span className="inline-block w-[2px] h-[0.95em] ml-0.5 align-middle bg-[#B83B0C]" />
+                                )}
+                              </p>
+                            </div>
+
+                            {/* Detail with reserved final height & typed overlay */}
+                            <div aria-hidden="true" className="relative">
+                              <p className="invisible font-sans text-[14px] md:text-[15px]">
+                                {skill.detail}
+                              </p>
+                              <p className="absolute inset-0 font-sans text-[14px] md:text-[15px] text-[#541B0D]/76">
+                                {skill.detail.slice(0, shownDetailCount)}
+                                {showDetailCursor && (
+                                  <span className="inline-block w-[2px] h-[0.9em] ml-0.5 align-middle bg-[#B83B0C]" />
+                                )}
+                              </p>
+                            </div>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 </div>
